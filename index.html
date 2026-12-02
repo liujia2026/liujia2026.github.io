@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>欧阳 · liujia2026</title>
+<meta name="description" content="欧阳的个人主页：程序化建模、三维渲染与网页工具。liujia2026.github.io">
+<meta name="theme-color" content="#f6f2e9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23b23a2b'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Songti SC,serif' text-anchor='middle' fill='%23f6f2e9'%3E欧%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#f6f2e9;
+    --paper-deep:#efe9db;
+    --ink:#1b1714;
+    --ink-soft:#4a443c;
+    --ink-faint:#8d8578;
+    --seal:#b23a2b;
+    --rule:rgba(27,23,20,.13);
+    --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","STSong",serif;
+    --latin:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);font-size:16px;line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* 稿纸竖线 */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 104px);
+    opacity:.55;
+  }
+  /* 纸纹 */
+  body::after{
+    content:"";position:fixed;inset:0;z-index:99;pointer-events:none;opacity:.22;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  }
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--seal);color:var(--paper)}
+
+  .rail{
+    position:fixed;left:0;top:0;bottom:0;width:104px;z-index:3;
+    display:flex;align-items:center;justify-content:center;
+    border-right:1px solid var(--rule);
+  }
+  .rail span{
+    writing-mode:vertical-rl;font-family:var(--serif);font-size:12px;
+    letter-spacing:.42em;color:var(--ink-faint);text-transform:uppercase;
+  }
+  .rail b{color:var(--seal);font-weight:400}
+
+  main{position:relative;z-index:2;padding-left:104px}
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100svh;padding:72px clamp(24px,6vw,96px) 48px;
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;
+    gap:0 32px;align-items:start;
+    border-bottom:1px solid var(--rule);
+  }
+  .eyebrow{
+    grid-column:1/-1;display:flex;justify-content:space-between;gap:24px;
+    font-family:var(--latin);font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--ink-faint);border-bottom:1px solid var(--rule);padding-bottom:14px;
+  }
+  .eyebrow i{font-style:normal;color:var(--seal)}
+  .title-wrap{align-self:center;padding:6vh 0 0}
+  h1{
+    margin:0;font-family:var(--serif);font-weight:400;
+    font-size:clamp(84px,17vw,232px);line-height:.92;letter-spacing:.02em;
+  }
+  h1 .seal{
+    display:inline-block;vertical-align:top;margin:.18em 0 0 .12em;
+    width:.24em;height:.24em;background:var(--seal);
+    font-size:inherit;position:relative;
+  }
+  h1 .seal::after{
+    content:"阳";position:absolute;inset:0;color:var(--paper);
+    font-size:.19em;line-height:1;display:grid;place-items:center;
+    font-family:var(--serif);
+  }
+  .lede{
+    margin:28px 0 0;max-width:30em;
+    font-family:var(--serif);font-size:clamp(15px,1.5vw,18px);line-height:2;
+    color:var(--ink-soft);
+  }
+  .lede em{font-style:normal;color:var(--ink);border-bottom:1px solid var(--seal);padding-bottom:1px}
+
+  .meta{
+    grid-column:2;grid-row:2;align-self:end;justify-self:end;text-align:right;
+    font-size:12.5px;line-height:2.4;color:var(--ink-faint);
+    font-family:var(--latin);letter-spacing:.06em;
+  }
+  .meta div{border-top:1px solid var(--rule);padding-top:6px;margin-top:6px}
+  .meta b{display:block;font-weight:400;color:var(--ink);font-family:var(--sans);font-size:12.5px}
+
+  .hero-foot{
+    grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
+    font-size:12px;color:var(--ink-faint);letter-spacing:.08em;
+  }
+  .scroll{display:inline-flex;align-items:center;gap:10px;font-family:var(--latin);text-transform:uppercase;font-size:10.5px;letter-spacing:.3em}
+  .scroll::before{content:"";width:40px;height:1px;background:var(--ink-faint);animation:slide 2.6s var(--ease) infinite}
+  @keyframes slide{0%,100%{transform:scaleX(.35);transform-origin:left}50%{transform:scaleX(1);transform-origin:left}}
+
+  /* ---------- sections ---------- */
+  .sec{padding:clamp(56px,9vh,112px) clamp(24px,6vw,96px);border-bottom:1px solid var(--rule);position:relative}
+  .sec-head{display:flex;align-items:baseline;gap:22px;margin-bottom:clamp(32px,5vh,56px)}
+  .num{
+    font-family:var(--latin);font-size:12px;letter-spacing:.22em;color:var(--seal);
+    padding-top:4px;min-width:2.4em;
+  }
+  .sec-head h2{
+    margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(26px,3.4vw,40px);letter-spacing:.06em;
+  }
+  .sec-head .en{
+    margin-left:auto;font-family:var(--latin);font-size:10.5px;letter-spacing:.3em;
+    text-transform:uppercase;color:var(--ink-faint);
+  }
+  .prose{max-width:34em;font-family:var(--serif);font-size:clamp(15px,1.45vw,17.5px);line-height:2.15;color:var(--ink-soft)}
+  .prose p{margin:0 0 1.5em}
+  .prose p:last-child{margin-bottom:0}
+  .prose .drop{float:left;font-size:3.05em;line-height:.86;padding:.06em .16em 0 0;color:var(--seal);font-family:var(--serif)}
+
+  .work{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+  .work li{border-bottom:1px solid var(--rule)}
+  .work a{
+    display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:18px;align-items:baseline;
+    padding:26px 4px;transition:padding-left .45s var(--ease),background .45s var(--ease);
+  }
+  .work a:hover{padding-left:18px;background:linear-gradient(90deg,rgba(178,58,43,.045),transparent 70%)}
+  .work .idx{font-family:var(--latin);font-size:11px;letter-spacing:.2em;color:var(--ink-faint)}
+  .work h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(19px,2.2vw,25px);letter-spacing:.04em}
+  .work p{margin:6px 0 0;font-size:13.5px;line-height:1.8;color:var(--ink-faint);max-width:38em}
+  .work .yr{font-family:var(--latin);font-size:11px;letter-spacing:.18em;color:var(--ink-faint);white-space:nowrap}
+  .work a:hover .yr{color:var(--seal)}
+
+  .contact{display:grid;gap:0;border-top:1px solid var(--rule);max-width:52em}
+  .contact a{
+    display:flex;justify-content:space-between;align-items:center;gap:20px;
+    padding:22px 2px;border-bottom:1px solid var(--rule);
+    font-family:var(--serif);font-size:clamp(17px,1.9vw,21px);
+    transition:color .35s var(--ease),padding-left .45s var(--ease);
+  }
+  .contact a:hover{color:var(--seal);padding-left:14px}
+  .contact span{font-family:var(--latin);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);white-space:nowrap}
+  .contact a:hover span{color:var(--seal)}
+
+  footer{
+    padding:38px clamp(24px,6vw,96px) 46px;display:flex;justify-content:space-between;
+    align-items:center;gap:20px;flex-wrap:wrap;font-size:11.5px;letter-spacing:.1em;color:var(--ink-faint);
+  }
+  footer .sig{font-family:var(--serif);letter-spacing:.3em}
+  footer a{border-bottom:1px solid transparent;transition:border-color .3s}
+  footer a:hover{border-color:var(--seal);color:var(--seal)}
+
+  /* ---------- motion ---------- */
+  .rv{opacity:0;transform:translateY(20px);transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0s)}
+  .rv.in{opacity:1;transform:none}
+  .load{opacity:0;transform:translateY(26px);animation:rise 1.15s var(--ease) forwards;animation-delay:var(--d,0s)}
+  @keyframes rise{to{opacity:1;transform:none}}
+
+  @media (max-width:860px){
+    body::before{background-image:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 64px)}
+    .rail{display:none}
+    main{padding-left:0}
+    .hero{grid-template-columns:1fr;grid-template-rows:auto auto auto;padding-top:40px}
+    .meta{grid-column:1;grid-row:3;justify-self:start;text-align:left;margin-top:34px}
+    .hero-foot{grid-row:4;margin-top:34px}
+    .work a{grid-template-columns:2em minmax(0,1fr);gap:12px}
+    .work .yr{grid-column:2;padding-top:4px}
+    .sec-head .en{display:none}
+    h1{font-size:clamp(72px,22vw,120px)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .rv,.load{opacity:1!important;transform:none!important}
+  }
+</style>
+</head>
+<body>
+
+<aside class="rail" aria-hidden="true"><span>个人主页 <b>·</b> personal index</span></aside>
+
+<main>
+
+  <header class="hero">
+    <div class="eyebrow load" style="--d:.05s">
+      <span>Vol. 01 — <i>二〇二六</i></span>
+      <span>Shanghai · China</span>
+    </div>
+
+    <div class="title-wrap">
+      <h1 class="load" style="--d:.15s">欧阳<span class="seal" aria-label="印"></span></h1>
+      <p class="lede load" style="--d:.35s">
+        用脚本搭模型，用代码做东西。<br>
+        这里放我<em>真做出来</em>的那些，以及还在琢磨的。
+      </p>
+    </div>
+
+    <div class="meta load" style="--d:.5s">
+      <div>HANDLE<b>liujia2026</b></div>
+      <div>FIELD<b>三维 · 渲染 · 网页</b></div>
+      <div>MAIL<b>见下方联系</b></div>
+    </div>
+
+    <div class="hero-foot load" style="--d:.65s">
+      <span class="scroll">向下</span>
+      <span>© 2026</span>
+    </div>
+  </header>
+
+  <section class="sec" aria-labelledby="s1">
+    <div class="sec-head rv">
+      <span class="num">01</span>
+      <h2 id="s1">关于</h2>
+      <span class="en">About</span>
+    </div>
+    <div class="prose">
+      <p class="rv" style="--d:.06s"><span class="drop">我</span>是个喜欢动手的人。比起把教程看完，更愿意先把东西做出来——程序化建模、材质灯光、渲染出片，或者干脆从零写一个页面，让它真的能上线。</p>
+      <p class="rv" style="--d:.12s">做事偏务实：能跑起来、看着像那么回事、以后还改得动，才算完成。所以这里不会有太多计划，只有已经发生的事。</p>
+      <p class="rv" style="--d:.18s">更新不快。但每一条都是真的。</p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="s2">
+    <div class="sec-head rv">
+      <span class="num">02</span>
+      <h2 id="s2">在做</h2>
+      <span class="en">Working on</span>
+    </div>
+    <ul class="work">
+      <li class="rv" style="--d:.04s">
+        <a href="#s1">
+          <span class="idx">i</span>
+          <div>
+            <h3>程序化建模</h3>
+            <p>在 Blender 里用脚本搭机械结构，不只是摆零件，而是让结构本身讲得通。最近的一台直列三缸发动机，从活塞行程到曲轴相位都按真实比例推。</p>
+          </div>
+          <span class="yr">Blender · bpy</span>
+        </a>
+      </li>
+      <li class="rv" style="--d:.1s">
+        <a href="#s1">
+          <span class="idx">ii</span>
+          <div>
+            <h3>三维渲染</h3>
+            <p>材质、灯光、构图。目标很具体：让人第一眼以为是实物照片，第二眼才发现哪里不对。</p>
+          </div>
+          <span class="yr">Cycles</span>
+        </a>
+      </li>
+      <li class="rv" style="--d:.16s">
+        <a href="#s1">
+          <span class="idx">iii</span>
+          <div>
+            <h3>网页与小工具</h3>
+            <p>需要什么就写什么。单文件优先，能直接打开就用，不为了框架而框架。</p>
+          </div>
+          <span class="yr">HTML · JS</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="sec" aria-labelledby="s3">
+    <div class="sec-head rv">
+      <span class="num">03</span>
+      <h2 id="s3">联系</h2>
+      <span class="en">Contact</span>
+    </div>
+    <div class="contact">
+      <a class="rv" style="--d:.04s" href="https://github.com/liujia2026" target="_blank" rel="noopener">
+        GitHub<span>@liujia2026</span>
+      </a>
+      <a class="rv" style="--d:.1s" href="mailto:haofeifei117@163.com">
+        写封邮件<span>Email</span>
+      </a>
+      <a class="rv" style="--d:.16s" href="https://github.com/liujia2026/liujia2026.github.io" target="_blank" rel="noopener">
+        本站源码<span>GitHub Pages</span>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <span class="sig">欧阳 · 二〇二六</span>
+    <span>托管于 <a href="https://pages.github.com" target="_blank" rel="noopener">GitHub Pages</a> · 单文件手写</span>
+  </footer>
+
+</main>
+
+<script>
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+  document.querySelectorAll('.load').forEach(el => {
+    el.addEventListener('animationend', () => el.classList.add('in'), { once: true });
+  });
+</script>
+</body>
+</html>
