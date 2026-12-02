@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>翠鸟 · 三种写实化路径对比</title>
+<style>
+  :root{
+    --bg:#080f0d; --panel:#0d1512; --line:#1c2a24; --ink:#e8efe9;
+    --muted:#7d9186; --accent:#5fd0b0;
+    --mono: ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans: -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+  body{padding:26px 26px 60px}
+  .wrap{max-width:1180px;margin:0 auto}
+  header h1{font-size:20px;font-weight:600;margin:0 0 6px;letter-spacing:.02em}
+  header p{margin:0 0 20px;color:var(--muted);font-size:13px;line-height:1.7;max-width:76ch}
+  header code{font-family:var(--mono);font-size:12px;color:var(--accent)}
+
+  .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .tab{
+    font-family:inherit;font-size:12.5px;padding:8px 14px;cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);color:var(--muted);
+    border-radius:3px;transition:.15s;line-height:1.35;text-align:left;
+  }
+  .tab b{display:block;color:var(--ink);font-weight:600;font-size:12.5px}
+  .tab span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;opacity:.7}
+  .tab:hover{border-color:#2e4a3f}
+  .tab.on{border-color:var(--accent);background:#0f1f1a}
+  .tab.on b{color:var(--accent)}
+
+  .stage{
+    position:relative;background:#050a09;border:1px solid var(--line);
+    border-radius:4px;overflow:hidden;
+  }
+  .pane{display:none}
+  .pane.on{display:block}
+  .pane svg,.pane canvas{display:block;width:100%;height:auto}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(max-width:900px){ .grid3{grid-template-columns:1fr} }
+
+  .cap{
+    font-size:12.5px;color:var(--muted);line-height:1.75;margin:10px 0 0;
+    padding-left:10px;border-left:2px solid var(--line);
+  }
+  .cap b{color:var(--ink)}
+  .cap code{font-family:var(--mono);font-size:11.5px;color:var(--accent)}
+  .badge{
+    position:absolute;left:10px;top:9px;font-family:var(--mono);font-size:10px;
+    letter-spacing:.1em;color:var(--muted);background:rgba(5,10,9,.7);
+    padding:3px 7px;border-radius:2px;pointer-events:none;z-index:2;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>翠鸟 · 三种写实化路径</h1>
+    <p>同一套几何路径（<code>BODY / WING / TAIL</code>），三种渲染方式。切换标签直接对比：
+    A 用 SVG 滤镜扰动羽缘，B 用分层渐变羽毛堆厚度，C 用 Canvas 逐笔绘制成位图。</p>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-k="a"><b>A · 滤镜扰动</b><span>SVG + feTurbulence</span></button>
+    <button class="tab" data-k="b"><b>B · 分层渐变</b><span>SVG + radialGradient ×N</span></button>
+    <button class="tab" data-k="c"><b>C · 逐步绘制</b><span>Canvas 2D 位图</span></button>
+    <button class="tab" data-k="all"><b>并排对比</b><span>3-up</span></button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="badge" id="badge">A</div>
+    <div class="pane on" id="pane-a"></div>
+    <div class="pane" id="pane-b"></div>
+    <div class="pane" id="pane-c"></div>
+    <div class="pane" id="pane-all"></div>
+  </div>
+
+  <p class="cap" id="cap-a">
+    <b>A · 滤镜扰动。</b>把羽毛主体放进 <code>filter="url(#rough)"</code>，
+    里面是 <code>feTurbulence → feDisplacementMap</code>，位移量 <code>scale=7</code>。
+    数学上完美的剪影边缘被噪声推开，羽缘出现不规则的毛刺；橙蓝交界也跟着扭曲，不再是矢量硬边。
+    代价：眼睛和喙必须**移出滤镜组**单独画，否则会被一起揉变形。
+  </p>
+  <p class="cap" id="cap-b" hidden>
+    <b>B · 分层渐变。</b>在体廓内生成约 190 片羽毛，每片用一个独立的
+    <code>radialGradient</code>（基部深、羽尖亮），并按体表切向排布、逐层压盖。
+    深浅落在每片羽毛内部，产生真实的"叠瓦"厚度感，而不是一整块平色。
+    代价：DOM 节点多，且需要先用 <code>isPointInFill</code> 求体内点才能排得上。
+  </p>
+  <p class="cap" id="cap-c" hidden>
+    <b>C · 逐步绘制。</b>Canvas 2D 里逐笔堆出来：体色渐变打底 → 数百个软边羽簇（沿羽毛流向拉长）
+    → 方向光照 → 轮廓外的绒羽碎笔 → 颗粒噪点。全靠 alpha 混合，没有一条硬边。
+    代价：不能像 SVG 那样无限缩放，且需要自己实现每一层，但质感上限最高。
+  </p>
+  <p class="cap" id="cap-all" hidden>
+    <b>并排对比。</b>三者共用同一份路径与配色。差异只在"边缘怎么处理""深浅在哪一层"。
+  </p>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   共用几何
+   ============================================================ */
+const GEO = {
+  body: "M352 216 C352 186 382 166 414 168 C438 170 456 192 460 226 C476 250 496 284 506 320 " +
+        "C526 370 532 422 524 462 C516 494 498 512 474 516 C442 520 412 506 398 480 " +
+        "C384 452 376 420 374 388 C372 352 374 316 378 280 C380 258 364 240 352 216 Z",
+  wing: "M420 288 C470 282 516 312 534 362 C540 388 538 406 542 420 " +
+        "q-10 8 -6 20 q-12 6 -12 20 C520 468 508 472 496 468 " +
+        "C468 452 442 424 430 396 C416 366 412 322 420 288 Z",
+  tail: "M496 466 C544 480 588 510 620 546 C600 562 564 558 538 542 C514 526 494 494 496 466 Z",
+  WB: 1000, HB: 700
+};
+
+const C = {
+  rufD:[142,58,18], rufM:[212,112,44], rufL:[242,168,105],
+  azD:[11,76,104],  azM:[23,135,173],  azL:[79,200,224], azH:[150,238,250],
+  wt:[242,239,226], wtS:[196,199,182], or:[221,131,64]
+};
+const mix = (a,b,t)=>`rgb(${Math.round(a[0]+(b[0]-a[0])*t)},${Math.round(a[1]+(b[1]-a[1])*t)},${Math.round(a[2]+(b[2]-a[2])*t)})`;
+
+/* 隐藏的 SVG 路径，用来做几何查询（isPointInFill / getPointAtLength） */
+const probeSVG = document.createElementNS("http://www.w3.org/2000/svg","svg");
+probeSVG.setAttribute("width","0"); probeSVG.setAttribute("height","0");
+probeSVG.style.position="absolute"; probeSVG.style.opacity="0"; probeSVG.style.pointerEvents="none";
+document.body.appendChild(probeSVG);
+function probe(d){
+  const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+  p.setAttribute("d", d); probeSVG.appendChild(p); return p;
+}
+const PATH_BODY = probe(GEO.body);
+const PATH_WING = probe(GEO.wing);
+function inside(pathEl, x, y){
+  try { return pathEl.isPointInFill(new DOMPoint(x, y)); }
+  catch(e){ try { return pathEl.isPointInFill({x,y}); } catch(e2){ return false; } }
+}
+function outline(pathEl, step){
+  const L = pathEl.getTotalLength(), n = Math.max(24, Math.round(L/step)), out = [];
+  for (let i = 0; i < n; i++){
+    const pt = pathEl.getPointAtLength(L*i/n);
+    out.push([pt.x, pt.y]);
+  }
+  return out;
+}
+
+/* ============================================================
+   共用 defs
+   ============================================================ */
+function commonDefs(){
+  return `
+  <linearGradient id="sky" x1="0.08" y1="0" x2="0.35" y2="1">
+    <stop offset="0" stop-color="#0c1a15"/><stop offset="0.36" stop-color="#152d1e"/>
+    <stop offset="0.72" stop-color="#25432a"/><stop offset="1" stop-color="#32522e"/>
+  </linearGradient>
+  <radialGradient id="sunGlow" cx="0.24" cy="0.12" r="0.66">
+    <stop offset="0" stop-color="#dcefb0" stop-opacity="0.22"/>
+    <stop offset="0.5" stop-color="#7fa85e" stop-opacity="0.05"/>
+    <stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="bodyGrad" x1="0.10" y1="0.90" x2="0.95" y2="0.06">
+    <stop offset="0" stop-color="#b34d1c"/><stop offset="0.20" stop-color="#d76e2c"/>
+    <stop offset="0.44" stop-color="#ea8f45"/><stop offset="0.62" stop-color="#e08340"/>
+    <stop offset="0.80" stop-color="#2f9bc0"/><stop offset="1" stop-color="#1b769b"/>
+  </linearGradient>
+  <radialGradient id="capeFade" cx="0.52" cy="0.46" r="0.52">
+    <stop offset="0" stop-color="#1b93bd" stop-opacity="0.98"/>
+    <stop offset="0.46" stop-color="#1a8cb6" stop-opacity="0.92"/>
+    <stop offset="0.74" stop-color="#16789e" stop-opacity="0.55"/>
+    <stop offset="1" stop-color="#12637f" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="headBlue" cx="0.5" cy="0.52" r="0.5">
+    <stop offset="0"    stop-color="#2aa8cf" stop-opacity="0.97"/>
+    <stop offset="0.62" stop-color="#2198c0" stop-opacity="0.92"/>
+    <stop offset="0.86" stop-color="#1a7fa4" stop-opacity="0.55"/>
+    <stop offset="1"    stop-color="#12637f" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="warmFade" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#e8904a" stop-opacity="0.8"/>
+    <stop offset="1" stop-color="#e8904a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="wingGrad" x1="0.08" y1="0.95" x2="0.9" y2="0.08">
+    <stop offset="0" stop-color="#083f5b"/><stop offset="0.35" stop-color="#0f7296"/>
+    <stop offset="0.72" stop-color="#25a3c6"/><stop offset="1" stop-color="#58cfe6"/>
+  </linearGradient>
+  <linearGradient id="tailGrad" x1="0" y1="0" x2="1" y2="0.7">
+    <stop offset="0" stop-color="#0b5075"/><stop offset="0.55" stop-color="#147fa6"/>
+    <stop offset="1" stop-color="#2fa8c9"/>
+  </linearGradient>
+  <linearGradient id="billGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#42434b"/><stop offset="0.36" stop-color="#1d1d22"/>
+    <stop offset="1" stop-color="#07070a"/>
+  </linearGradient>
+  <radialGradient id="eyeGrad" cx="0.34" cy="0.28" r="0.82">
+    <stop offset="0" stop-color="#6d5434"/><stop offset="0.38" stop-color="#2b1e12"/>
+    <stop offset="1" stop-color="#0a0704"/>
+  </radialGradient>
+  <radialGradient id="formShade" cx="0.30" cy="0.20" r="0.92">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.26"/>
+    <stop offset="0.30" stop-color="#ffffff" stop-opacity="0.05"/>
+    <stop offset="0.60" stop-color="#000000" stop-opacity="0.03"/>
+    <stop offset="0.84" stop-color="#000000" stop-opacity="0.22"/>
+    <stop offset="1" stop-color="#000000" stop-opacity="0.46"/>
+  </radialGradient>
+  <linearGradient id="lightDir" x1="0.15" y1="0.05" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#fff3d8" stop-opacity="0.22"/>
+    <stop offset="0.30" stop-color="#ffffff" stop-opacity="0.03"/>
+    <stop offset="0.62" stop-color="#001a26" stop-opacity="0.10"/>
+    <stop offset="1" stop-color="#00121c" stop-opacity="0.36"/>
+  </linearGradient>
+  <linearGradient id="barkG" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#65533f"/><stop offset="0.22" stop-color="#453729"/>
+    <stop offset="0.66" stop-color="#2b2119"/><stop offset="1" stop-color="#161009"/>
+  </linearGradient>
+  <radialGradient id="vig" cx="0.5" cy="0.44" r="0.8">
+    <stop offset="0.48" stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <filter id="b2"><feGaussianBlur stdDeviation="2"/></filter>
+  <filter id="b5"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="b12"><feGaussianBlur stdDeviation="12"/></filter>
+  <filter id="b22"><feGaussianBlur stdDeviation="22"/></filter>
+  <clipPath id="bodyClip"><path d="${GEO.body}"/></clipPath>
+  <clipPath id="wingClip"><path d="${GEO.wing}"/></clipPath>
+  <clipPath id="headClip"><ellipse cx="416" cy="212" rx="70" ry="64"/></clipPath>`;
+}
+
+function background(w, h){
+  return `
+  <rect width="${w}" height="${h}" fill="url(#sky)"/>
+  <g filter="url(#b22)" opacity="0.55">
+    <circle cx="${w*0.13}" cy="${h*0.15}" r="80" fill="#88af58" opacity="0.20"/>
+    <circle cx="${w*0.25}" cy="${h*0.09}" r="44" fill="#abc76e" opacity="0.13"/>
+    <circle cx="${w*0.88}" cy="${h*0.20}" r="94" fill="#5c8a41" opacity="0.18"/>
+  </g>
+  <rect width="${w}" height="${h}" fill="url(#sunGlow)"/>
+  <g filter="url(#b12)" opacity="0.4">
+    <ellipse cx="${w*0.11}" cy="${h*0.85}" rx="160" ry="72" fill="#11271b"/>
+    <ellipse cx="${w*0.91}" cy="${h*0.9}" rx="180" ry="78" fill="#0f2417"/>
+  </g>`;
+}
+
+function branch(){
+  return `
+  <path d="M-30 646 C180 620 400 592 592 578 C752 566 900 560 1030 552"
+        fill="none" stroke="#0b0805" stroke-width="30" stroke-linecap="round" opacity="0.5"/>
+  <path d="M-30 638 C180 612 400 584 592 570 C752 558 900 552 1030 544"
+        fill="none" stroke="url(#barkG)" stroke-width="23" stroke-linecap="round"/>
+  <path d="M-24 629 C180 603 400 575 592 561 C752 549 898 543 1024 535"
+        fill="none" stroke="#78654f" stroke-width="2.4" stroke-linecap="round" opacity="0.5"/>
+  <g stroke="#1d1610" stroke-width="1.5" fill="none" opacity="0.5" stroke-linecap="round">
+    <path d="M72 632 q16 -6 30 -3"/><path d="M192 618 q18 -6 32 -3"/>
+    <path d="M322 600 q16 -6 30 -3"/><path d="M442 586 q20 -6 34 -3"/>
+    <path d="M562 574 q16 -5 30 -3"/><path d="M682 562 q18 -5 30 -2"/>
+  </g>
+  <path d="M700 560 C742 534 772 512 802 492" fill="none" stroke="#291f17" stroke-width="7" stroke-linecap="round"/>`;
+}
+
+/* 头部细部（A/B 共用，绘制在滤镜之外） */
+function headDetails(){
+  return `
+  <g>
+    <path d="M386 238 C410 232 434 244 440 266 C446 290 428 308 406 308
+             C388 308 378 290 379 270 C380 254 382 243 386 238 Z" fill="#dd8340"/>
+    <path d="M386 238 C410 232 434 244 440 266 C446 290 428 308 406 308
+             C388 308 378 290 379 270 C380 254 382 243 386 238 Z"
+          fill="url(#formShade)" opacity="0.5"/>
+    <g clip-path="url(#bodyClip)">
+      <path d="M362 282 C384 308 410 322 434 316 C426 344 394 356 368 342
+               C352 334 352 302 362 282 Z" fill="#f2efe2"/>
+      <path d="M362 282 C384 308 410 322 434 316 C426 344 394 356 368 342
+               C352 334 352 302 362 282 Z" fill="url(#formShade)" opacity="0.45"/>
+    </g>
+    <ellipse cx="414" cy="221" rx="5.5" ry="3.4" fill="#fcf9ee" opacity="0.75"
+             transform="rotate(-16 414 221)"/>
+    <path d="M368 268 C388 280 408 286 428 284" stroke="#0e6b8e" stroke-width="7"
+          fill="none" opacity="0.65" stroke-linecap="round"/>
+    <ellipse cx="388" cy="226" rx="15" ry="14" fill="#2a1a0e" opacity="0.4" filter="url(#b2)"/>
+    <circle cx="390" cy="224" r="10.5" fill="url(#eyeGrad)"/>
+    <circle cx="390" cy="224" r="10.5" fill="none" stroke="#080604" stroke-width="1.3"/>
+    <circle cx="386.6" cy="220.2" r="2.7" fill="#ffffff" opacity="0.95"/>
+    <circle cx="393.6" cy="227.4" r="1.2" fill="#ffffff" opacity="0.35"/>
+    <path d="M381 213 Q391 207 401 214" stroke="#0a4a63" stroke-width="2.4"
+          fill="none" stroke-linecap="round" opacity="0.5"/>
+    <path d="M356 222 C316 226 264 238 228 250 C264 248 318 240 358 232 Z" fill="url(#billGrad)"/>
+    <path d="M358 232 C318 240 264 248 228 250 C266 260 320 248 356 242 Z" fill="#0a0a0c"/>
+    <path d="M354 226 C318 230 272 240 240 248" stroke="#cbd6e6" stroke-width="1.5"
+          fill="none" opacity="0.34" stroke-linecap="round"/>
+    <ellipse cx="357" cy="232" rx="7" ry="11" fill="#25252a" opacity="0.88"/>
+    <g stroke="#c85634" fill="none" stroke-linecap="round">
+      <path d="M452 508 L449 544" stroke-width="5.5"/>
+      <path d="M490 512 L492 548" stroke-width="5.5"/>
+      <g stroke-width="3.6">
+        <path d="M449 544 q-15 9 -24 13"/><path d="M449 544 q-3 13 -7 19"/><path d="M449 544 q13 9 22 12"/>
+        <path d="M492 548 q-15 9 -24 13"/><path d="M492 548 q-3 13 -7 19"/><path d="M492 548 q13 9 22 12"/>
+      </g>
+    </g>
+  </g>`;
+}
+
+/* ============================================================
+   A · 滤镜扰动
+   ============================================================ */
+function buildA(){
+  const defs = commonDefs() + `
+  <filter id="rough" x="-12%" y="-12%" width="124%" height="124%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03 0.035" numOctaves="3" seed="17" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="roughFine" x="-12%" y="-12%" width="124%" height="124%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="5" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="plumeGrain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="4" seed="23"/>
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.6"/></feComponentTransfer>
+  </filter>`;
+
+  return `<svg viewBox="0 0 ${GEO.WB} ${GEO.HB}" xmlns="http://www.w3.org/2000/svg">
+  <defs>${defs}</defs>
+  ${background(GEO.WB, GEO.HB)}
+  ${branch()}
+  <ellipse cx="470" cy="576" rx="96" ry="14" fill="#000" opacity="0.45" filter="url(#b5)"/>
+
+  <!-- 羽毛主体：整体被噪声扰动 -->
+  <g filter="url(#rough)">
+    <path d="${GEO.tail}" fill="url(#tailGrad)"/>
+    <path d="${GEO.body}" fill="url(#bodyGrad)"/>
+    <g clip-path="url(#bodyClip)">
+      <ellipse cx="448" cy="256" rx="106" ry="112" fill="url(#capeFade)" transform="rotate(-14 448 256)"/>
+      <ellipse cx="412" cy="202" rx="88" ry="70" fill="url(#headBlue)" transform="rotate(-8 412 202)"/>
+      <ellipse cx="410" cy="404" rx="56" ry="92" fill="url(#warmFade)" opacity="0.55"/>
+      <path d="${GEO.body}" fill="url(#lightDir)"/>
+    </g>
+    <g clip-path="url(#wingClip)">
+      <path d="${GEO.wing}" fill="url(#wingGrad)"/>
+    </g>
+  </g>
+
+  <!-- 羽纹：细密弧线，同样轻扰动 -->
+  <g clip-path="url(#bodyClip)" filter="url(#roughFine)" opacity="0.5">
+    <g stroke="#ffffff" stroke-opacity="0.13" stroke-width="1.5" fill="none" stroke-linecap="round">
+      <path d="M382 300 q10 9 20 0"/><path d="M404 296 q10 9 20 0"/><path d="M426 294 q10 9 20 0"/>
+      <path d="M379 326 q10 9 20 0"/><path d="M401 322 q10 9 20 0"/><path d="M423 320 q10 9 20 0"/>
+      <path d="M377 352 q10 9 20 0"/><path d="M399 348 q10 9 20 0"/><path d="M421 346 q10 9 20 0"/>
+      <path d="M376 378 q10 9 20 0"/><path d="M398 374 q10 9 20 0"/><path d="M420 372 q10 9 20 0"/>
+      <path d="M378 404 q10 9 20 0"/><path d="M400 400 q10 9 20 0"/><path d="M422 398 q10 9 20 0"/>
+      <path d="M384 430 q10 9 20 0"/><path d="M406 426 q10 9 20 0"/><path d="M428 424 q10 9 20 0"/>
+      <path d="M394 456 q10 9 20 0"/><path d="M416 452 q10 9 20 0"/><path d="M438 450 q10 9 20 0"/>
+      <path d="M408 482 q10 9 20 0"/><path d="M430 478 q10 9 20 0"/>
+    </g>
+    <g stroke="#6b2a0b" stroke-opacity="0.12" stroke-width="1.3" fill="none" stroke-linecap="round">
+      <path d="M382 313 q10 9 20 0"/><path d="M404 309 q10 9 20 0"/><path d="M426 307 q10 9 20 0"/>
+      <path d="M379 339 q10 9 20 0"/><path d="M401 335 q10 9 20 0"/><path d="M423 333 q10 9 20 0"/>
+      <path d="M377 365 q10 9 20 0"/><path d="M399 361 q10 9 20 0"/><path d="M421 359 q10 9 20 0"/>
+      <path d="M378 391 q10 9 20 0"/><path d="M400 387 q10 9 20 0"/><path d="M422 385 q10 9 20 0"/>
+      <path d="M384 417 q10 9 20 0"/><path d="M406 413 q10 9 20 0"/><path d="M428 411 q10 9 20 0"/>
+      <path d="M404 443 q10 9 20 0"/><path d="M426 439 q10 9 20 0"/>
+    </g>
+  </g>
+
+  <!-- 颗粒质感 -->
+  <g clip-path="url(#bodyClip)">
+    <rect x="340" y="140" width="220" height="400" filter="url(#plumeGrain)"
+          opacity="0.16" style="mix-blend-mode:soft-light"/>
+  </g>
+
+  ${headDetails()}
+  <rect width="${GEO.WB}" height="${GEO.HB}" fill="url(#vig)" pointer-events="none"/>
+  </svg>`;
+}
+
+/* ============================================================
+   B · 分层渐变羽毛
+   ============================================================ */
+function buildB(){
+  // 羽毛渐变：8 组（4 暖 4 冷），基部深、羽尖亮
+  let g = "";
+  const warmSets = [[[196,108,52],[214,124,62],[238,164,108]],[[204,116,56],[222,132,68],[242,172,116]],
+                    [[188,102,48],[208,120,58],[234,158,102]],[[200,112,54],[218,128,64],[240,168,112]]];
+  const coolSets = [[[34,132,166],[48,150,184],[96,204,228]],[[42,144,178],[58,162,196],[112,218,238]],
+                    [[30,124,158],[44,142,176],[88,196,220]],[[38,138,172],[52,156,190],[104,210,232]]];
+  warmSets.forEach((s,i)=>{ g += `<radialGradient id="fw${i}" cx="0.5" cy="0.88" r="0.72">
+      <stop offset="0" stop-color="${mix(s[2],[255,255,255],0.12)}"/>
+      <stop offset="0.45" stop-color="${mix(s[1],[0,0,0],0)}"/>
+      <stop offset="1" stop-color="${mix(s[0],[0,0,0],0)}"/></radialGradient>`; });
+  coolSets.forEach((s,i)=>{ g += `<radialGradient id="fc${i}" cx="0.5" cy="0.88" r="0.72">
+      <stop offset="0" stop-color="${mix(s[2],[255,255,255],0.12)}"/>
+      <stop offset="0.45" stop-color="${mix(s[1],[0,0,0],0)}"/>
+      <stop offset="1" stop-color="${mix(s[0],[0,0,0],0)}"/></radialGradient>`; });
+
+  let seed = 4711;
+  const rnd = () => (seed = (seed*1103515245+12345) & 0x7fffffff)/0x7fffffff;
+
+  // 在体廓内按行布羽
+  let feathers = "";
+  const rows = 13;
+  for (let r = 0; r < rows; r++){
+    const y0 = 268 + r * 20;
+    const step = 12;
+    const off = (r % 2) * step * 0.5;
+    for (let x = 340 + off; x < 560; x += step){
+      const y = y0 + Math.sin(x * 0.03 + r) * 4;
+      if (!inside(PATH_BODY, x, y)) continue;
+      if (y > 516 || y < 262) continue;
+      // 朝下的羽毛，带一点向外
+      const ang = 96 + (x - 450) * 0.16 + (rnd() - 0.5) * 16;
+      const len = 24 + rnd() * 11;
+      const wid = len * (0.42 + rnd() * 0.16);
+      const cool = (x > 462 + (y - 350) * 0.10) ? true : false;
+      const gi = Math.floor(rnd() * 4);
+      const id = cool ? `fc${gi}` : `fw${gi}`;
+      const d = `M0,0 C${-wid/2},${-len*0.2} ${-wid*0.55},${-len*0.68} 0,${-len}
+                 C${wid*0.55},${-len*0.68} ${wid/2},${-len*0.2} 0,0 Z`;
+      feathers += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(1)})">
+        <path d="${d}" fill="url(#${id})" opacity="${(0.34 + rnd()*0.20).toFixed(2)}"/>
+      </g>`;
+    }
+  }
+
+  // 翅膀覆羽
+  let coverts = "";
+  for (let r = 0; r < 6; r++){
+    for (let x = 424; x < 552; x += 11){
+      const y = 300 + r * 26 + (x - 424) * 0.42 + (rnd() - 0.5) * 5;
+      if (!inside(PATH_WING, x, y)) continue;
+      const ang = 118 + (x - 424) * 0.10 + (rnd() - 0.5) * 12;
+      const len = 20 + rnd() * 10;
+      const wid = len * 0.46;
+      const d = `M0,0 C${-wid/2},${-len*0.2} ${-wid*0.55},${-len*0.68} 0,${-len}
+                 C${wid*0.55},${-len*0.68} ${wid/2},${-len*0.2} 0,0 Z`;
+      coverts += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(1)})">
+        <path d="${d}" fill="url(#fc${Math.floor(rnd()*4)})" opacity="${(0.36 + rnd()*0.18).toFixed(2)}"/>
+      </g>`;
+    }
+  }
+
+  const defs = commonDefs() + g + `
+  <filter id="softE" x="-8%" y="-8%" width="116%" height="116%">
+    <feGaussianBlur stdDeviation="2.2"/>
+  </filter>`;
+
+  return `<svg viewBox="0 0 ${GEO.WB} ${GEO.HB}" xmlns="http://www.w3.org/2000/svg">
+  <defs>${defs}</defs>
+  ${background(GEO.WB, GEO.HB)}
+  ${branch()}
+  <ellipse cx="470" cy="576" rx="96" ry="14" fill="#000" opacity="0.45" filter="url(#b5)"/>
+
+  <path d="${GEO.tail}" fill="url(#tailGrad)"/>
+  <path d="${GEO.body}" fill="url(#bodyGrad)"/>
+
+  <g clip-path="url(#bodyClip)">
+    <ellipse cx="448" cy="256" rx="106" ry="112" fill="url(#capeFade)" transform="rotate(-14 448 256)"/>
+    <ellipse cx="412" cy="202" rx="88" ry="70" fill="url(#headBlue)" transform="rotate(-8 412 202)"/>
+    <ellipse cx="410" cy="404" rx="56" ry="92" fill="url(#warmFade)" opacity="0.55"/>
+    <g filter="url(#softE)">${feathers}</g>
+    <path d="${GEO.body}" fill="url(#lightDir)"/>
+    <path d="${GEO.body}" fill="url(#formShade)"/>
+  </g>
+
+  <g clip-path="url(#wingClip)">
+    <path d="${GEO.wing}" fill="url(#wingGrad)"/>
+    <g filter="url(#softE)">${coverts}</g>
+    <g fill="#d3f9ff" opacity="0.4">
+      <ellipse cx="446" cy="330" rx="4" ry="2.7"/><ellipse cx="476" cy="342" rx="3.8" ry="2.6"/>
+      <ellipse cx="506" cy="358" rx="3.6" ry="2.5"/><ellipse cx="460" cy="366" rx="3.7" ry="2.6"/>
+      <ellipse cx="490" cy="380" rx="3.5" ry="2.4"/><ellipse cx="518" cy="394" rx="3.3" ry="2.3"/>
+      <ellipse cx="472" cy="398" rx="3.4" ry="2.3"/>
+    </g>
+    <path d="${GEO.wing}" fill="url(#formShade)" opacity="0.62"/>
+  </g>
+
+  ${headDetails()}
+  <rect width="${GEO.WB}" height="${GEO.HB}" fill="url(#vig)" pointer-events="none"/>
+  </svg>`;
+}
+
+/* ============================================================
+   C · Canvas 逐步绘制
+   ============================================================ */
+function paintC(canvas, W, H){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = "100%"; canvas.style.height = "auto";
+  const g = canvas.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+
+  let seed = 1337;
+  const rnd = () => (seed = (seed*1103515245+12345) & 0x7fffffff)/0x7fffffff;
+  const jit = a => (rnd()-0.5)*2*a;
+
+  /* ---- 背景 ---- */
+  const sky = g.createLinearGradient(W*0.1, 0, W*0.35, H);
+  sky.addColorStop(0, "#0c1a15"); sky.addColorStop(0.36, "#152d1e");
+  sky.addColorStop(0.72, "#25432a"); sky.addColorStop(1, "#32522e");
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+
+  for (let i = 0; i < 7; i++){
+    const x = rnd()*W, y = rnd()*H*0.4, r = 40 + rnd()*90;
+    const rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, `rgba(150,190,110,${0.05+rnd()*0.06})`);
+    rg.addColorStop(1, "rgba(150,190,110,0)");
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  const glow = g.createRadialGradient(W*0.24, H*0.12, 0, W*0.24, H*0.12, W*0.6);
+  glow.addColorStop(0, "rgba(220,239,176,0.16)");
+  glow.addColorStop(1, "rgba(220,239,176,0)");
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+
+  /* ---- 树枝 ---- */
+  g.lineCap = "round";
+  g.strokeStyle = "rgba(0,0,0,0.45)"; g.lineWidth = 30;
+  g.beginPath(); g.moveTo(-30,646); g.bezierCurveTo(180,620,400,592,592,578);
+  g.bezierCurveTo(752,566,900,560,1030,552); g.stroke();
+  const bark = g.createLinearGradient(0, 540, 0, 580);
+  bark.addColorStop(0, "#65533f"); bark.addColorStop(0.25, "#453729");
+  bark.addColorStop(0.66, "#2b2119"); bark.addColorStop(1, "#161009");
+  g.strokeStyle = bark; g.lineWidth = 23;
+  g.beginPath(); g.moveTo(-30,638); g.bezierCurveTo(180,612,400,584,592,570);
+  g.bezierCurveTo(752,558,900,552,1030,544); g.stroke();
+  g.strokeStyle = "rgba(120,101,79,0.5)"; g.lineWidth = 2.4;
+  g.beginPath(); g.moveTo(-24,629); g.bezierCurveTo(180,603,400,575,592,561);
+  g.bezierCurveTo(752,549,898,543,1024,535); g.stroke();
+  g.strokeStyle = "rgba(29,22,16,0.5)"; g.lineWidth = 1.5;
+  for (let x = 70; x < 800; x += 118){
+    g.beginPath(); g.moveTo(x, 632 - x*0.09); g.lineTo(x+28, 628 - x*0.09); g.stroke();
+  }
+  g.strokeStyle = "#291f17"; g.lineWidth = 7;
+  g.beginPath(); g.moveTo(700,560); g.bezierCurveTo(742,534,772,512,802,492); g.stroke();
+
+  /* ---- 影子 ---- */
+  g.save();
+  g.filter = "blur(7px)";
+  g.fillStyle = "rgba(0,0,0,0.45)";
+  g.beginPath(); g.ellipse(470, 576, 96, 14, 0, 0, 7); g.fill();
+  g.restore();
+
+  /* ---- 鸟 ---- */
+  const P_BODY = new Path2D(GEO.body);
+  const P_WING = new Path2D(GEO.wing);
+  const P_TAIL = new Path2D(GEO.tail);
+
+  // 尾
+  const tg = g.createLinearGradient(490, 470, 620, 560);
+  tg.addColorStop(0, "#0b5075"); tg.addColorStop(0.55, "#147fa6"); tg.addColorStop(1, "#2fa8c9");
+  g.fillStyle = tg; g.fill(P_TAIL);
+  g.save(); g.clip(P_TAIL);
+  for (let i = 0; i < 60; i++){
+    const x = 490 + rnd()*130, y = 470 + rnd()*90;
+    paintTuft(g, x, y, 6 + rnd()*8, 20 + rnd()*16, 118 + jit(10), [30,150,190], 0.10);
+  }
+  g.restore();
+
+  // 体
+  g.save();
+  g.clip(P_BODY);
+
+  const bg = g.createLinearGradient(370, 520, 540, 200);
+  bg.addColorStop(0, "#b34d1c"); bg.addColorStop(0.22, "#d76e2c");
+  bg.addColorStop(0.46, "#ea8f45"); bg.addColorStop(0.64, "#df8240");
+  bg.addColorStop(0.82, "#2f9bc0"); bg.addColorStop(1, "#1b769b");
+  g.fillStyle = bg; g.fillRect(300, 100, 300, 460);
+
+  // 蓝冠蓝背：软边径向
+  const cape = g.createRadialGradient(452, 258, 10, 452, 258, 118);
+  cape.addColorStop(0, "rgba(27,147,189,0.98)");
+  cape.addColorStop(0.46, "rgba(26,140,182,0.92)");
+  cape.addColorStop(0.74, "rgba(22,120,158,0.55)");
+  cape.addColorStop(1, "rgba(18,99,127,0)");
+  g.fillStyle = cape; g.fillRect(300, 100, 300, 460);
+
+  // 头部蓝斑
+  const hb = g.createRadialGradient(412, 202, 4, 412, 202, 92);
+  hb.addColorStop(0, "rgba(42,168,207,0.97)");
+  hb.addColorStop(0.62, "rgba(33,152,192,0.92)");
+  hb.addColorStop(0.86, "rgba(26,127,164,0.55)");
+  hb.addColorStop(1, "rgba(18,99,127,0)");
+  g.save(); g.translate(412,202); g.rotate(-8*Math.PI/180); g.translate(-412,-202);
+  g.fillStyle = hb; g.fillRect(300, 100, 300, 460);
+  g.restore();
+
+  // 胸腹暖光
+  const warm = g.createRadialGradient(410, 404, 6, 410, 404, 96);
+  warm.addColorStop(0, "rgba(232,144,74,0.55)");
+  warm.addColorStop(1, "rgba(232,144,74,0)");
+  g.fillStyle = warm; g.fillRect(300, 100, 300, 460);
+
+  // 羽簇：沿"肩→尾"流向铺
+  for (let i = 0; i < 1800; i++){
+    const x = 350 + rnd()*190, y = 240 + rnd()*300;
+    if (!inside(PATH_BODY, x, y)) continue;
+    const cool = (x > 462 + (y-350)*0.10);
+    const t = rnd();
+    const base = cool
+      ? [lerp(cAzD[0],cAzL[0],t), lerp(cAzD[1],cAzL[1],t), lerp(cAzD[2],cAzL[2],t)]
+      : [lerp(cRufD[0],cRufL[0],t), lerp(cRufD[1],cRufL[1],t), lerp(cRufD[2],cRufL[2],t)];
+    const ang = 96 + (x-450)*0.16 + jit(22);
+    paintTuft(g, x, y, 5 + rnd()*9, 14 + rnd()*22, ang, base, 0.055 + rnd()*0.07);
+  }
+
+  // 方向光 + 体积
+  const dir = g.createLinearGradient(360, 170, 540, 520);
+  dir.addColorStop(0, "rgba(255,243,216,0.26)");
+  dir.addColorStop(0.3, "rgba(255,255,255,0.03)");
+  dir.addColorStop(0.62, "rgba(0,26,38,0.12)");
+  dir.addColorStop(1, "rgba(0,18,28,0.40)");
+  g.fillStyle = dir; g.fillRect(300, 100, 300, 460);
+
+  // 颗粒
+  const grain = makeGrain(220, 420, 0.10);
+  g.globalCompositeOperation = "overlay";
+  g.drawImage(grain, 340, 130);
+  g.globalCompositeOperation = "source-over";
+
+  g.restore();
+
+  // 轮廓绒羽（碎笔）
+  const pts = outline(PATH_BODY, 7);
+  for (const [x, y] of pts){
+    if (rnd() > 0.62) continue;
+    const nx = (x - 448), ny = (y - 360);
+    const m = Math.hypot(nx, ny) || 1;
+    const ax = Math.atan2(ny/m, nx/m) * 180/Math.PI;
+    const cool = (y < 272) ? true : (x > 462 + (y-350)*0.10);
+    const base = cool ? cAzM : cRufM;
+    paintTuft(g, x, y, 3 + rnd()*3, 6 + rnd()*9, ax, base, 0.30 + rnd()*0.3);
+  }
+
+  // 翅膀
+  g.save();
+  g.clip(P_WING);
+  const wg = g.createLinearGradient(420, 460, 540, 290);
+  wg.addColorStop(0, "#0d5875"); wg.addColorStop(0.35, "#1689ad");
+  wg.addColorStop(0.72, "#2fb0d0"); wg.addColorStop(1, "#66d8ec");
+  g.fillStyle = wg; g.fillRect(400, 270, 170, 220);
+  for (let i = 0; i < 1500; i++){
+    const x = 415 + rnd()*140, y = 285 + rnd()*195;
+    if (!inside(PATH_WING, x, y)) continue;
+    const t = rnd();
+    const base = [lerp(cAzD[0],cAzL[0],t), lerp(cAzD[1],cAzL[1],t), lerp(cAzD[2],cAzL[2],t)];
+    paintTuft(g, x, y, 4 + rnd()*7, 12 + rnd()*18, 118 + (x-424)*0.10 + jit(16), base, 0.09 + rnd()*0.11);
+  }
+  // 覆羽边缘
+  g.strokeStyle = "rgba(180,240,252,0.34)"; g.lineWidth = 1.3;
+  for (let r = 0; r < 6; r++){
+    g.beginPath();
+    for (let x = 424; x < 552; x += 8){
+      const y = 300 + r*26 + (x-424)*0.42;
+      if (!inside(PATH_WING, x, y)) continue;
+      x === 424 ? g.moveTo(x, y) : g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  // 浅斑
+  g.fillStyle = "rgba(211,249,255,0.45)";
+  [[446,330],[476,342],[506,358],[460,366],[490,380],[518,394],[472,398]].forEach(([x,y])=>{
+    g.beginPath(); g.ellipse(x, y, 4, 2.7, -0.2, 0, 7); g.fill();
+  });
+  const ws = g.createRadialGradient(450,300,20,470,420,130);
+  ws.addColorStop(0, "rgba(255,255,255,0.22)");
+  ws.addColorStop(0.6, "rgba(0,0,0,0.02)");
+  ws.addColorStop(1, "rgba(0,0,0,0.30)");
+  g.fillStyle = ws; g.fillRect(400, 270, 170, 220);
+  g.restore();
+
+  // 翅膀软边
+  g.save();
+  g.filter = "blur(1.6px)";
+  g.strokeStyle = "rgba(20,120,150,0.5)"; g.lineWidth = 3; g.stroke(P_WING);
+  g.restore();
+
+  /* ---- 头部细节（清晰） ---- */
+  // 橙颊
+  g.save();
+  const cheek = new Path2D("M386 238 C410 232 434 244 440 266 C446 290 428 308 406 308 C388 308 378 290 379 270 C380 254 382 243 386 238 Z");
+  const cg = g.createRadialGradient(408, 250, 4, 412, 285, 46);
+  cg.addColorStop(0, "#e79a5c"); cg.addColorStop(0.6, "#dd8340"); cg.addColorStop(1, "#b8622a");
+  g.fillStyle = cg; g.fill(cheek);
+  g.restore();
+
+  // 白喉
+  g.save(); g.clip(P_BODY);
+  const throat = new Path2D("M362 282 C384 308 410 322 434 316 C426 344 394 356 368 342 C352 334 352 302 362 282 Z");
+  g.filter = "blur(1.2px)";
+  const thg = g.createLinearGradient(360, 290, 420, 350);
+  thg.addColorStop(0, "#fbf8ee"); thg.addColorStop(0.7, "#eee9d8"); thg.addColorStop(1, "#cfc9b4");
+  g.fillStyle = thg; g.fill(throat);
+  g.filter = "none";
+  g.restore();
+
+  // 眼后白斑
+  g.save(); g.translate(414, 221); g.rotate(-0.28);
+  g.fillStyle = "rgba(252,249,238,0.8)";
+  g.beginPath(); g.ellipse(0, 0, 5.5, 3.4, 0, 0, 7); g.fill();
+  g.restore();
+
+  // 颚纹
+  g.strokeStyle = "rgba(14,107,142,0.65)"; g.lineWidth = 7; g.lineCap = "round";
+  g.beginPath(); g.moveTo(368,268); g.quadraticCurveTo(398,284,428,284); g.stroke();
+
+  // 眼睛
+  g.save();
+  g.filter = "blur(2px)";
+  g.fillStyle = "rgba(42,26,14,0.4)";
+  g.beginPath(); g.arc(388, 226, 15, 0, 7); g.fill();
+  g.restore();
+  const eg = g.createRadialGradient(387, 221, 1, 390, 224, 11);
+  eg.addColorStop(0, "#6d5434"); eg.addColorStop(0.38, "#2b1e12"); eg.addColorStop(1, "#0a0704");
+  g.fillStyle = eg; g.beginPath(); g.arc(390, 224, 10.5, 0, 7); g.fill();
+  g.strokeStyle = "#080604"; g.lineWidth = 1.3; g.stroke();
+  g.fillStyle = "rgba(255,255,255,0.95)";
+  g.beginPath(); g.arc(386.6, 220.2, 2.7, 0, 7); g.fill();
+  g.fillStyle = "rgba(255,255,255,0.35)";
+  g.beginPath(); g.arc(393.6, 227.4, 1.2, 0, 7); g.fill();
+
+  // 喙
+  const upper = new Path2D("M356 222 C316 226 264 238 228 250 C264 248 318 240 358 232 Z");
+  const lower = new Path2D("M358 232 C318 240 264 248 228 250 C266 260 320 248 356 242 Z");
+  const bgm = g.createLinearGradient(0, 218, 0, 258);
+  bgm.addColorStop(0, "#42434b"); bgm.addColorStop(0.36, "#1d1d22"); bgm.addColorStop(1, "#07070a");
+  g.fillStyle = bgm; g.fill(upper);
+  g.fillStyle = "#0a0a0c"; g.fill(lower);
+  g.strokeStyle = "rgba(203,214,230,0.34)"; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(354,226); g.quadraticCurveTo(300,234,240,248); g.stroke();
+
+  // 脚
+  g.strokeStyle = "#c85634"; g.lineWidth = 5.5; g.lineCap = "round";
+  g.beginPath(); g.moveTo(452,508); g.lineTo(449,544); g.stroke();
+  g.beginPath(); g.moveTo(490,512); g.lineTo(492,548); g.stroke();
+  g.lineWidth = 3.6;
+  [[449,544], [492,548]].forEach(([x,y])=>{
+    g.beginPath(); g.moveTo(x,y); g.lineTo(x-24,y+13); g.stroke();
+    g.beginPath(); g.moveTo(x,y); g.lineTo(x-7,y+19); g.stroke();
+    g.beginPath(); g.moveTo(x,y); g.lineTo(x+22,y+12); g.stroke();
+  });
+
+  /* ---- 暗角 ---- */
+  const vg = g.createRadialGradient(W*0.5, H*0.44, W*0.24, W*0.5, H*0.44, W*0.78);
+  vg.addColorStop(0, "rgba(0,0,0,0)");
+  vg.addColorStop(1, "rgba(0,0,0,0.6)");
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+}
+
+const cRufD=[142,58,18], cRufM=[212,112,44], cRufL=[242,168,105];
+const cAzD=[11,76,104],  cAzM=[23,135,173],  cAzL=[79,200,224];
+function lerp(a,b,t){ return a+(b-a)*t; }
+
+/* 一个软边羽簇：沿给定角度拉长的径向渐变椭圆 */
+function paintTuft(g, x, y, rw, rl, angDeg, rgb, alpha){
+  g.save();
+  g.translate(x, y);
+  g.rotate(angDeg * Math.PI/180);
+  const r = Math.max(rl, rw);
+  const rg = g.createRadialGradient(0, 0, 0, 0, 0, r);
+  rg.addColorStop(0, `rgba(${rgb[0]|0},${rgb[1]|0},${rgb[2]|0},${alpha})`);
+  rg.addColorStop(0.55, `rgba(${rgb[0]|0},${rgb[1]|0},${rgb[2]|0},${alpha*0.55})`);
+  rg.addColorStop(1, `rgba(${rgb[0]|0},${rgb[1]|0},${rgb[2]|0},0)`);
+  g.fillStyle = rg;
+  g.beginPath(); g.ellipse(0, 0, rl, rw, 0, 0, 7); g.fill();
+  g.restore();
+}
+
+let grainCache = null;
+function makeGrain(w, h, a){
+  if (grainCache) return grainCache;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const x = c.getContext("2d");
+  const img = x.createImageData(w, h);
+  let s = 99;
+  for (let i = 0; i < img.data.length; i += 4){
+    s = (s*1103515245+12345) & 0x7fffffff;
+    const v = 128 + ((s / 0x7fffffff) - 0.5) * 255 * a;
+    img.data[i] = img.data[i+1] = img.data[i+2] = v;
+    img.data[i+3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  grainCache = c;
+  return c;
+}
+
+/* ============================================================
+   挂载与切换
+   ============================================================ */
+function prefixIds(svg, pre){
+  return svg
+    .replace(/id="([A-Za-z0-9_-]+)"/g, (m,p1)=>`id="${pre}${p1}"`)
+    .replace(/url\(#([A-Za-z0-9_-]+)\)/g, (m,p1)=>`url(#${pre}${p1})`);
+}
+const svgA = (pre) => prefixIds(buildA(), pre || "pa-");
+const svgB = (pre) => prefixIds(buildB(), pre || "pb-");
+document.getElementById("pane-a").innerHTML = svgA();
+document.getElementById("pane-b").innerHTML = svgB();
+
+function mountC(host, w, h){
+  const cv = document.createElement("canvas");
+  cv.style.width = "100%"; cv.style.height = "auto"; cv.style.display = "block";
+  host.innerHTML = ""; host.appendChild(cv);
+  paintC(cv, w, h);
+}
+mountC(document.getElementById("pane-c"), 900, 630);
+
+// 并排：三个缩略
+(function buildAll(){
+  const host = document.getElementById("pane-all");
+  host.innerHTML = `<div class="grid3">
+      <div><div style="font:600 12px var(--mono);color:#8fa89b;padding:6px 2px">A 滤镜扰动</div>${svgA("pa2-")}</div>
+      <div><div style="font:600 12px var(--mono);color:#8fa89b;padding:6px 2px">B 分层渐变</div>${svgB("pb2-")}</div>
+      <div><div style="font:600 12px var(--mono);color:#8fa89b;padding:6px 2px">C 逐步绘制</div><canvas id="cvThumb"></canvas></div>
+    </div>`;
+  paintC(document.getElementById("cvThumb"), 900, 630);
+})();
+
+const tabs = [...document.querySelectorAll(".tab")];
+const panes = { a:document.getElementById("pane-a"), b:document.getElementById("pane-b"),
+                c:document.getElementById("pane-c"), all:document.getElementById("pane-all") };
+const caps = { a:document.getElementById("cap-a"), b:document.getElementById("cap-b"),
+               c:document.getElementById("cap-c"), all:document.getElementById("cap-all") };
+const badge = document.getElementById("badge");
+
+tabs.forEach(t => t.addEventListener("click", () => {
+  const k = t.dataset.k;
+  tabs.forEach(x => x.classList.toggle("on", x === t));
+  for (const key in panes) panes[key].classList.toggle("on", key === k);
+  for (const key in caps) caps[key].hidden = (key !== k);
+  badge.textContent = k.toUpperCase();
+  badge.style.display = (k === "all") ? "none" : "block";
+}));
+</script>
+</body>
+</html>

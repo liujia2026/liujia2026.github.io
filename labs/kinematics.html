@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第一章 质点运动学 · 大学物理交互课件</title>
+<style>
+:root{
+  --paper:#f7f5f0;
+  --card:#ffffff;
+  --ink:#191c22;
+  --ink2:#3d424b;
+  --muted:#7b7871;
+  --line:#e2ddd2;
+  --line2:#efeae0;
+  --accent:#1d4e6f;
+  --accent-soft:#e9f0f5;
+  --amber:#b3601c;
+  --amber-soft:#faf0e4;
+  --ok:#2e7d5b;
+  --bad:#b03a2e;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --serif: "Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", Georgia, serif;
+  --sans: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--sans); font-size:15px; line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- 顶栏进度 ---------- */
+#progress{
+  position:fixed; top:0; left:0; height:2px; width:0;
+  background:linear-gradient(90deg,var(--accent),var(--amber));
+  z-index:100; transition:width .08s linear;
+}
+
+/* ---------- 布局 ---------- */
+.shell{
+  display:grid; grid-template-columns:236px minmax(0,1fr);
+  gap:0; max-width:1500px; margin:0 auto;
+}
+aside.nav{
+  position:sticky; top:0; align-self:start; height:100vh;
+  padding:34px 20px 34px 28px; border-right:1px solid var(--line);
+  overflow-y:auto;
+}
+aside.nav .brand{
+  font-family:var(--serif); font-size:15px; font-weight:700;
+  letter-spacing:.04em; color:var(--ink); margin-bottom:2px;
+}
+aside.nav .brand small{
+  display:block; font-family:var(--sans); font-size:10.5px;
+  font-weight:400; letter-spacing:.14em; color:var(--muted);
+  text-transform:uppercase; margin-top:3px;
+}
+aside.nav ol{list-style:none; margin:26px 0 0; padding:0; counter-reset:n}
+aside.nav li{counter-increment:n; margin:0}
+aside.nav a{
+  display:flex; gap:10px; align-items:baseline;
+  padding:6px 8px 6px 10px; margin-left:-10px;
+  color:var(--ink2); text-decoration:none; font-size:13px;
+  border-left:2px solid transparent; transition:.15s;
+}
+aside.nav a::before{
+  content:counter(n,decimal-leading-zero);
+  font-family:var(--mono); font-size:10px; color:var(--muted);
+  letter-spacing:.02em; flex:none; width:16px;
+}
+aside.nav a:hover{color:var(--accent); background:var(--accent-soft)}
+aside.nav a.active{
+  color:var(--accent); font-weight:600;
+  border-left-color:var(--amber); background:var(--accent-soft);
+}
+aside.nav a.active::before{color:var(--amber)}
+main{padding:0 44px 120px; min-width:0}
+
+/* ---------- 封面 ---------- */
+.hero{padding:74px 0 46px; border-bottom:1px solid var(--line)}
+.hero .kicker{
+  font-family:var(--mono); font-size:11px; letter-spacing:.18em;
+  color:var(--amber); text-transform:uppercase; margin-bottom:16px;
+}
+.hero h1{
+  font-family:var(--serif); font-size:44px; line-height:1.22;
+  font-weight:700; margin:0 0 6px; letter-spacing:.01em;
+}
+.hero h1 em{font-style:normal; color:var(--accent)}
+.hero .sub{
+  font-family:var(--serif); font-size:17px; color:var(--muted);
+  margin:0 0 26px; letter-spacing:.02em;
+}
+.hero .meta{display:flex; gap:10px; flex-wrap:wrap}
+.hero .meta span{
+  font-family:var(--mono); font-size:11px; color:var(--ink2);
+  border:1px solid var(--line); background:var(--card);
+  padding:5px 10px; border-radius:2px; letter-spacing:.02em;
+}
+.hero .intro{
+  margin-top:28px; max-width:64ch; color:var(--ink2);
+  font-size:14.5px; line-height:1.85;
+}
+
+/* ---------- 章节 ---------- */
+section.sec{ padding:56px 0 8px; border-bottom:1px solid var(--line2) }
+section.sec:last-of-type{border-bottom:0}
+.sec-head{margin-bottom:26px}
+.sec-num{
+  font-family:var(--mono); font-size:11px; letter-spacing:.16em;
+  color:var(--amber); display:block; margin-bottom:8px;
+}
+.sec-head h2{
+  font-family:var(--serif); font-size:28px; font-weight:700;
+  margin:0 0 8px; line-height:1.3;
+}
+.sec-lede{
+  margin:0; color:var(--muted); font-size:14px; max-width:66ch;
+  line-height:1.8;
+}
+
+/* ---------- 卡片网格 ---------- */
+.grid2{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.18fr); gap:22px; align-items:start}
+.grid1{display:grid; grid-template-columns:minmax(0,1fr); gap:22px}
+@media(max-width:1080px){ .grid2{grid-template-columns:minmax(0,1fr)} }
+
+.card{
+  background:var(--card); border:1px solid var(--line);
+  border-radius:3px; padding:20px 20px 18px;
+}
+.card-head{
+  display:flex; justify-content:space-between; align-items:baseline;
+  gap:12px; margin-bottom:14px; padding-bottom:10px;
+  border-bottom:1px solid var(--line2);
+}
+.card-head b{
+  font-family:var(--serif); font-size:15px; font-weight:700; letter-spacing:.02em;
+}
+.card-head span{
+  font-family:var(--mono); font-size:10.5px; color:var(--muted);
+  letter-spacing:.08em; text-transform:uppercase;
+}
+
+/* ---------- 正文排版 ---------- */
+.card p{margin:0 0 12px; color:var(--ink2); font-size:14px; line-height:1.85}
+.card p:last-child{margin-bottom:0}
+.card ul,.card ol{margin:0 0 12px; padding-left:1.25em; color:var(--ink2); font-size:14px}
+.card li{margin:4px 0; line-height:1.75}
+.card li::marker{color:var(--amber)}
+h4{
+  font-family:var(--sans); font-size:12px; font-weight:600;
+  letter-spacing:.1em; color:var(--muted); text-transform:uppercase;
+  margin:18px 0 8px;
+}
+h4:first-child{margin-top:0}
+strong{color:var(--ink); font-weight:600}
+code{
+  font-family:var(--mono); font-size:.88em; background:var(--accent-soft);
+  color:var(--accent); padding:1px 5px; border-radius:2px;
+}
+
+/* 公式 */
+.eq{
+  font-family:var(--serif); font-size:15.5px; color:var(--ink);
+  background:#faf9f5; border-left:2px solid var(--amber);
+  padding:11px 14px; margin:12px 0; line-height:2; overflow-x:auto;
+}
+.eq .lbl{
+  float:right; font-family:var(--mono); font-size:10.5px;
+  color:var(--muted); letter-spacing:.04em;
+}
+i.v{font-family:var(--serif); font-style:italic; font-size:1.04em; padding:0 1px}
+.frac{
+  display:inline-flex; flex-direction:column; vertical-align:-0.55em;
+  text-align:center; font-size:.82em; line-height:1.18; margin:0 .18em;
+}
+.frac>span:first-child{border-bottom:1px solid currentColor; padding:0 .3em}
+.frac>span:last-child{padding:0 .3em}
+.vec{
+  position:relative; display:inline-block; padding-top:.34em;
+  font-family:var(--serif); font-style:italic; font-weight:600;
+}
+.vec::after{
+  content:""; position:absolute; top:.11em; left:5%; width:88%; height:1px;
+  background:currentColor;
+}
+.vec::before{
+  content:""; position:absolute; top:.052em; right:1.5%;
+  border-left:.22em solid currentColor;
+  border-top:.072em solid transparent;
+  border-bottom:.072em solid transparent;
+}
+
+/* 提示条 */
+.note{
+  border:1px solid var(--line); border-left:2px solid var(--accent);
+  background:var(--accent-soft); color:var(--ink2);
+  padding:12px 14px; margin:14px 0; font-size:13.5px; line-height:1.75;
+  border-radius:2px;
+}
+.note b{color:var(--accent)}
+.note.warn{border-left-color:var(--amber); background:var(--amber-soft)}
+.note.warn b{color:var(--amber)}
+
+/* ---------- 画布舞台 ---------- */
+.stage{
+  position:relative; background:#fcfbf8;
+  border:1px solid var(--line2); border-radius:2px;
+  overflow:hidden; margin-bottom:12px;
+}
+.stage canvas{display:block; width:100%; height:100%}
+.stage.ar-16x9{aspect-ratio:16/9}
+.stage.ar-4x3{aspect-ratio:4/3}
+.stage.ar-3x2{aspect-ratio:3/2}
+.stage.ar-21x9{aspect-ratio:21/9}
+.stage-badge{
+  position:absolute; top:8px; right:10px; z-index:2;
+  font-family:var(--mono); font-size:10px; letter-spacing:.1em;
+  color:var(--muted); background:rgba(252,251,248,.86);
+  padding:2px 6px; border-radius:2px; pointer-events:none;
+}
+
+/* ---------- 控件 ---------- */
+.ctrl{
+  display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center;
+  padding:10px 0 2px;
+}
+.ctrl label{
+  display:flex; align-items:center; gap:8px;
+  font-size:12px; color:var(--muted); font-family:var(--sans);
+  letter-spacing:.02em;
+}
+.ctrl label b{
+  font-family:var(--mono); font-size:11px; color:var(--accent);
+  font-weight:500; min-width:52px; text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+input[type=range]{
+  -webkit-appearance:none; appearance:none;
+  width:112px; height:16px; background:transparent; cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:2px; background:var(--line); border-radius:1px;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none;
+  width:11px; height:11px; margin-top:-4.5px;
+  background:var(--card); border:1.5px solid var(--accent);
+  border-radius:1px; transition:.12s;
+}
+input[type=range]:hover::-webkit-slider-thumb{background:var(--accent)}
+input[type=range]::-moz-range-track{height:2px; background:var(--line)}
+input[type=range]::-moz-range-thumb{
+  width:10px;height:10px;border-radius:1px;background:var(--card);
+  border:1.5px solid var(--accent);
+}
+
+.btn{
+  font-family:var(--sans); font-size:12px; letter-spacing:.03em;
+  padding:5px 12px; border:1px solid var(--accent); border-radius:2px;
+  background:transparent; color:var(--accent); cursor:pointer;
+  transition:.14s; white-space:nowrap;
+}
+.btn:hover{background:var(--accent); color:#fff}
+.btn.on{background:var(--accent); color:#fff}
+.btn.ghost{border-color:var(--line); color:var(--ink2)}
+.btn.ghost:hover{background:var(--ink2); border-color:var(--ink2); color:#fff}
+.btn.sm{padding:3px 9px; font-size:11px}
+
+/* ---------- 读数 ---------- */
+.readout{
+  display:flex; flex-wrap:wrap; gap:6px;
+  font-family:var(--mono); font-size:11.5px;
+  font-variant-numeric:tabular-nums; margin-top:10px;
+}
+.readout span{
+  background:#f4f2ec; border:1px solid var(--line2);
+  padding:3px 8px; border-radius:2px; color:var(--ink2);
+}
+.readout span b{color:var(--accent); font-weight:600}
+.readout span.amb b{color:var(--amber)}
+
+/* 图例 */
+.legend{
+  display:flex; gap:14px; flex-wrap:wrap;
+  font-size:11.5px; color:var(--muted); margin-top:8px;
+}
+.legend i{
+  display:inline-block; width:14px; height:2px;
+  margin-right:5px; vertical-align:middle;
+}
+.legend i.dot{width:7px;height:7px;border-radius:50%}
+
+/* ---------- 表格 ---------- */
+table.formula{
+  width:100%; border-collapse:collapse; font-size:13.5px; margin:6px 0;
+}
+table.formula th{
+  text-align:left; font-weight:600; font-size:11px; letter-spacing:.1em;
+  color:var(--muted); text-transform:uppercase;
+  border-bottom:1px solid var(--line); padding:7px 10px 7px 0;
+}
+table.formula td{
+  padding:9px 10px 9px 0; border-bottom:1px solid var(--line2);
+  color:var(--ink2); vertical-align:middle;
+}
+table.formula td:first-child{font-family:var(--serif); color:var(--ink); width:34%}
+table.formula tr:last-child td{border-bottom:0}
+
+/* ---------- 测验 ---------- */
+.quiz{margin-top:4px}
+.q{border-top:1px solid var(--line2); padding:18px 0 6px}
+.q:first-child{border-top:0; padding-top:2px}
+.q .stem{font-size:14px; color:var(--ink); margin-bottom:12px; line-height:1.8}
+.q .stem em{font-family:var(--mono); font-style:normal; color:var(--amber); font-size:12px; margin-right:8px}
+.opts{display:grid; gap:7px}
+.opt{
+  text-align:left; font-family:var(--sans); font-size:13.5px;
+  padding:9px 13px; border:1px solid var(--line); background:var(--card);
+  border-radius:2px; cursor:pointer; transition:.14s; color:var(--ink2);
+  display:flex; gap:10px; align-items:baseline; line-height:1.65;
+}
+.opt .k{
+  font-family:var(--mono); font-size:11px; color:var(--muted); flex:none;
+}
+.opt:hover{border-color:var(--accent); background:var(--accent-soft)}
+.opt.right{border-color:var(--ok); background:#eaf4ef; color:#1d5b41}
+.opt.right .k{color:var(--ok)}
+.opt.wrong{border-color:var(--bad); background:#fbeeec; color:#8d2f24}
+.opt.wrong .k{color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{
+  margin-top:9px; font-size:13px; line-height:1.8; color:var(--ink2);
+  padding:10px 13px; background:#faf9f5; border-left:2px solid var(--line);
+  border-radius:2px;
+}
+.fb.show{border-left-color:var(--ok)}
+.fb.no{border-left-color:var(--bad)}
+.score{
+  font-family:var(--mono); font-size:12px; color:var(--muted);
+  letter-spacing:.04em; margin-top:16px;
+}
+.score b{color:var(--accent); font-size:15px}
+
+/* ---------- 页脚 ---------- */
+footer{
+  padding:36px 0 0; margin-top:44px; border-top:1px solid var(--line);
+  font-size:12px; color:var(--muted); line-height:1.9;
+}
+footer b{color:var(--ink2)}
+
+@media(max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  aside.nav{
+    position:static; height:auto; border-right:0;
+    border-bottom:1px solid var(--line); padding:18px 22px;
+  }
+  aside.nav ol{display:flex; gap:4px; overflow-x:auto; margin-top:14px; padding-bottom:4px}
+  aside.nav a{white-space:nowrap; border-left:0; border-bottom:2px solid transparent; padding:5px 10px}
+  aside.nav a.active{border-bottom-color:var(--amber)}
+  main{padding:0 22px 80px}
+  .hero{padding:44px 0 34px}
+  .hero h1{font-size:30px}
+  section.sec{padding:40px 0 6px}
+  .sec-head h2{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<div class="shell">
+<aside class="nav">
+  <div class="brand">大学物理<small>Interactive Courseware</small></div>
+  <ol>
+    <li><a href="#s1">参考系与质点</a></li>
+    <li><a href="#s2">位置矢量</a></li>
+    <li><a href="#s3">位移与路程</a></li>
+    <li><a href="#s4">速度</a></li>
+    <li><a href="#s5">加速度</a></li>
+    <li><a href="#s6">匀变速直线运动</a></li>
+    <li><a href="#s7">抛体运动</a></li>
+    <li><a href="#s8">圆周运动</a></li>
+    <li><a href="#s9">相对运动</a></li>
+    <li><a href="#s10">随堂测验</a></li>
+    <li><a href="#s11">公式速查</a></li>
+  </ol>
+</aside>
+
+<main>
+
+<div class="hero">
+  <div class="kicker">Chapter 01 · Kinematics of a Particle</div>
+  <h1>质点运动学</h1>
+  <p class="sub">用位置、速度、加速度三个量，描述一切机械运动的“运动的几何学”</p>
+  <div class="meta">
+    <span>9 个交互演示</span>
+    <span>Canvas 实时绘制</span>
+    <span>可离线使用</span>
+  </div>
+  <p class="intro">
+    运动学不追问“为什么这样动”，只精确地描述“怎样动”。本章把这一句话拆成四个层次：
+    如何选参考系把一个三维世界写成三个数 → 如何用矢量描述位置的变化 → 位置变化的快慢（速度）
+    与方向变化的快慢（加速度）→ 三种最基本的运动模型（匀变速直线、抛体、圆周）。
+    每一节都配一个可以拖动、可以暂停的动画，公式右边就是它的图形。
+  </p>
+</div>
+
+<!-- ============ 01 参考系与质点 ============ -->
+<section class="sec" id="s1">
+  <div class="sec-head">
+    <span class="sec-num">Section 01</span>
+    <h2>参考系 · 质点模型</h2>
+    <p class="sec-lede">同一段运动，在不同参考系里形状完全不同。质点模型则是对“物体”的第一次抽象。</p>
+  </div>
+
+  <div class="grid2">
+    <article class="card">
+      <div class="card-head"><b>概念</b><span>Concepts</span></div>
+      <h4>参考系与坐标系</h4>
+      <p>描述运动必须先指明<strong>参考系</strong>：被选作“静止”的那个物体。同一物体在不同参考系中的
+      轨迹、速度可以完全不同。参考系 + 一套坐标系（直角、极坐标、自然坐标）才构成可计算的描述框架。</p>
+      <h4>质点模型</h4>
+      <p>当物体各部分的运动差异对所研究的问题<strong>没有影响</strong>时，可把物体抽象为一个有质量、
+      无体积的点，称为质点。判别标准不是“物体小不小”，而是<strong>形状和大小是否可以忽略</strong>：
+      研究地球公转时地球是质点，研究地球自转时不是。</p>
+      <div class="note warn">
+        <b>注意</b>　质点是一个理想模型。所有物理模型都带条件，写题时先写清“在××条件下可视为质点”，
+        这本身就是一种物理素养。
+      </div>
+      <h4>两类基本量</h4>
+      <ul>
+        <li><strong>标量</strong>：只有大小，如时间、质量、路程。</li>
+        <li><strong>矢量</strong>：有大小且有方向，如位置、位移、速度、加速度。</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><b>交互演示</b><span>切换参考系</span></div>
+      <div class="stage ar-16x9">
+        <div class="stage-badge" id="w1badge">地面参考系</div>
+        <canvas id="cv1"></canvas>
+      </div>
+      <div class="ctrl">
+        <button class="btn on" id="w1g">地面系</button>
+        <button class="btn" id="w1t">车厢系</button>
+        <button class="btn ghost" id="w1p">暂停</button>
+      </div>
+      <p style="margin-top:12px; font-size:13px; color:var(--muted)">
+        车厢内一人竖直上抛小球。切换到车厢系，轨迹是一条竖直线；切回地面系，同一条运动变成一连串抛物线。
+        <strong style="color:var(--ink2)">运动本身没变，只是描述的坐标系变了。</strong>
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 02 位置矢量 ============ -->
+<section class="sec" id="s2">
+  <div class="sec-head">
+    <span class="sec-num">Section 02</span>
+    <h2>位置矢量与运动方程</h2>
+    <p class="sec-lede">用一个从原点指向质点的箭头，把“在哪里”变成一个可以运算的量。</p>
+  </div>
+
+  <div class="grid2">
+    <article class="card">
+      <div class="card-head"><b>定义</b><span>Position Vector</span></div>
+      <p>在直角坐标系中，以原点 <i class="v">O</i> 为起点、以质点所在位置 <i class="v">P</i> 为终点的矢量，
+      称为位置矢量（简称<strong>位矢</strong>）：</p>
+      <div class="eq"><span class="lbl">1-1</span>
+        <span class="vec">r</span> = <i class="v">x</i><span class="vec">i</span> +
+        <i class="v">y</i><span class="vec">j</span> + <i class="v">z</i><span class="vec">k</span>
+      </div>
+      <p>其大小为 <i class="v">r</i> = √(<i class="v">x</i>² + <i class="v">y</i>² + <i class="v">z</i>²)，
+      方向由三个方向余弦确定。</p>
+      <h4>运动方程</h4>
+      <p>质点位置随时间变化的函数 <span class="vec">r</span>(<i class="v">t</i>) 称为<strong>运动方程</strong>。
+      写成参数形式就是三个关于时间的标量函数：</p>
+      <div class="eq"><span class="lbl">1-2</span>
+        <i class="v">x</i> = <i class="v">x</i>(<i class="v">t</i>)，&nbsp;
+        <i class="v">y</i> = <i class="v">y</i>(<i class="v">t</i>)，&nbsp;
+        <i class="v">z</i> = <i class="v">z</i>(<i class="v">t</i>)
+      </div>
+      <p>消去 <i class="v">t</i> 即得<strong>轨迹方程</strong>。比如抛体运动消去 <i class="v">t</i> 后会得到一条抛物线
+      <i class="v">y</i> = <i class="v">x</i> tan<i class="v">θ</i> − <i class="v">g x</i>²/(2<i class="v">v</i>₀²cos²<i class="v">θ</i>)。</p>
+      <div class="note">
+        <b>要点</b>　位矢是<strong>相对量</strong>：换一个原点，<span class="vec">r</span> 会变，但下一节要讲的
+        位移 Δ<span class="vec">r</span> 不变。
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><b>交互演示</b><span>拖时间轴</span></div>
+      <div class="stage ar-16x9">
+        <div class="stage-badge">位矢分解</div>
+        <canvas id="cv2"></canvas>
+      </div>
+      <div class="ctrl">
+        <label>时间 <i class="v">t</i>/<i class="v">T</i><input type="range" id="w2t" min="0" max="1" step="0.002" value="0.18"><b id="w2tv">0.18</b></label>
+        <button class="btn ghost sm" id="w2play">自动播放</button>
+      </div>
+      <div class="readout">
+        <span><b>x</b> <span id="w2x">—</span></span>
+        <span><b>y</b> <span id="w2y">—</span></span>
+        <span><b>|r|</b> <span id="w2r">—</span></span>
+      </div>
+      <p style="margin-top:12px; font-size:13px; color:var(--muted)">
+        拖动滑块，<span class="vec">r</span> 随质点沿曲线移动。虚线是它的两个分量 <i class="v">x</i>、<i class="v">y</i>—
+        —位矢的信息量，等价于这两个数。
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 03 位移与路程 ============ -->
+<section class="sec" id="s3">
+  <div class="sec-head">
+    <span class="sec-num">Section 03</span>
+    <h2>位移与路程</h2>
+    <p class="sec-lede">“走了多远”和“位置变多少”是两件事。这是初学者最容易混淆的一对概念。</p>
+  </div>
+
+  <div class="grid2">
+    <article class="card">
+      <div class="card-head"><b>定义与比较</b><span>Displacement vs Distance</span></div>
+      <p><strong>位移</strong> Δ<span class="vec">r</span> 是位矢的增量，<strong>矢量</strong>：</p>
+      <div class="eq"><span class="lbl">1-3</span>
+        Δ<span class="vec">r</span> = <span class="vec">r</span>(<i class="v">t</i>+Δ<i class="v">t</i>) − <span class="vec">r</span>(<i class="v">t</i>)
+      </div>
+      <p><strong>路程</strong> Δ<i class="v">s</i> 是轨迹的长度，<strong>标量</strong>，恒为正。</p>
+      <table class="formula">
+        <tr><th></th><th>位移 Δ<span class="vec">r</span></th><th>路程 Δ<i class="v">s</i></th></tr>
+        <tr><td>性质</td><td>矢量，有方向</td><td>标量，无方向</td></tr>
+        <tr><td>大小</td><td>|Δ<span class="vec">r</span>| = 弦长</td><td>Δ<i class="v">s</i> = 弧长</td></tr>
+        <tr><td>关系</td><td colspan="2">恒有 |Δ<span class="vec">r</span>| ≤ Δ<i class="v">s</i></td></tr>
+        <tr><td>退化情形</td><td colspan="2">单向直线运动时 |Δ<span class="vec">r</span>| = Δ<i class="v">s</i></td></tr>
+      </table>
+      <div class="note warn">
+        <b>经典反例</b>　绕操场跑一整圈回到起点：位移为零，路程是一圈。所以
+        “位移为零”绝不等于“没动过”。
+      </div>
+      <p>在 <i class="v">t</i> 时刻，位移与路程的微分关系为：</p>
+      <div class="eq"><span class="lbl">1-4</span>
+        |d<span class="vec">r</span>| = d<i class="v">s</i>　　而　　|Δ<span class="vec">r</span>| ≠ Δ<i class="v">s</i>（一般）
+      </div>
+      <p>“微分相等、有限量不等”，正是微积分描述运动的精髓。</p>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><b>交互演示</b><span>同一段运动的两种度量</span></div>
+      <div class="stage ar-16x9">
+        <div class="stage-badge">位移 vs 路程</div>
+        <canvas id="cv3"></canvas>
+      </div>
+      <div class="ctrl">
+        <label>起点 <i class="v">t</i>₁<input type="range" id="w3a" min="0" max="0.98" step="0.002" value="0"><b id="w3av">0.00</b></label>
+        <label>终点 <i class="v">t</i>₂<input type="range" id="w3b" min="0.02" max="1" step="0.002" value="0.5"><b id="w3bv">0.50</b></label>
+      </div>
+      <div class="ctrl">
+        <button class="btn sm ghost" id="w3loop">取一整圈</button>
+        <button class="btn sm ghost" id="w3half">取半圈</button>
+        <button class="btn sm ghost" id="w3small">取极小段</button>
+      </div>
+      <div class="readout">
+        <span><b>|Δr|</b> <span id="w3dr">—</span></span>
+        <span><b>Δs</b> <span id="w3ds">—</span></span>
+        <span class="amb"><b>Δs/|Δr|</b> <span id="w3ratio">—</span></span>
+      </div>
+      <p style="margin-top:12px; font-size:13px; color:var(--muted)">
+        蓝色箭头是位移（弦），橙色粗线是路程（弧）。点“取一整圈”让质点回到起点，
+        位移立刻变成 0，而弧长不为零。
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 04 速度 ============ -->
+<section class="sec" id="s4">
+  <div class="sec-head">
+    <span class="sec-num">Section 04</span>
+    <h2>速度</h2>
+    <p class="sec-lede">从“平均”到“瞬时”，靠的是让 Δ<i class="v">t</i> → 0 这个极限动作。</p>
+  </div>
+
+  <div class="grid2">
+    <article class="card">
+      <div class="card-head"><b>三个速度</b><span>Average &amp; Instantaneous</span></div>
+      <p><strong>平均速度</strong>：位移与时间之比，方向沿位移方向。</p>
+      <div class="eq"><span class="lbl">1-5</span>
+        <span class="vec">v</span> = Δ<span class="vec">r</span> / Δ<i class="v">t</i>
+      </div>
+      <p><strong>平均速率</strong>：路程与时间之比，是标量，且一般不等于平均速度的大小。</p>
+      <div class="eq"><span class="lbl">1-6</span>
+        <i class="v">v̄</i> = Δ<i class="v">s</i> / Δ<i class="v">t</i> ≥ |<span class="vec">v</span>|
+      </div>
+      <p><strong>瞬时速度</strong>：平均速度在 Δ<i class="v">t</i> → 0 时的极限，方向沿轨迹的<strong>切线</strong>。</p>
+      <div class="eq"><span class="lbl">1-7</span>
+        <span class="vec">v</span> = lim<sub>Δt→0</sub>
+        <span class="frac"><span>Δ<span class="vec">r</span></span><span>Δ<i class="v">t</i></span></span>
+        = <span class="frac"><span>d<span class="vec">r</span></span><span>d<i class="v">t</i></span></span>
+      </div>
+      <p>写成直角分量：<span class="vec">v</span> = <i class="v">v</i><sub>x</sub><span class="vec">i</span> +
+      <i class="v">v</i><sub>y</sub><span class="vec">j</span>，其中
+      <i class="v">v</i><sub>x</sub> = d<i class="v">x</i>/d<i class="v">t</i>。速率则为：</p>
+      <div class="eq"><span class="lbl">1-8</span>
+        <i class="v">v</i> = |<span class="vec">v</span>| =
+        <span class="frac"><span>d<i class="v">s</i></span><span>d<i class="v">t</i></span></span>
+        = √(<i class="v">v</i><sub>x</sub>² + <i class="v">v</i><sub>y</sub>² + <i class="v">v</i><sub>z</sub>²)
+      </div>
+      <div class="note">
+        <b>为什么切线</b>　Δ<span class="vec">r</span> 是割线方向；当 Δ<i class="v">t</i> → 0，
+        终点无限靠近起点，割线就转成了切线。下面的动画把这一过程放慢给你看。
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><b>交互演示</b><span>割线 → 切线</span></div>
+      <div class="stage ar-16x9">
+        <div class="stage-badge">极限过程</div>
+        <canvas id="cv4"></canvas>
+      </div>
+      <div class="ctrl">
+        <label>时刻 <i class="v">t</i><input type="range" id="w4t" min="0" max="1" step="0.002" value="0.22"><b id="w4tv">0.22</b></label>
+        <label>Δ<i class="v">t</i> <input type="range" id="w4d" min="0" max="1" step="0.001" value="1"><b id="w4dv">大</b></label>
+      </div>
+      <div class="readout">
+        <span><b>Δt</b> <span id="w4dt">—</span></span>
+        <span><b>夹角</b> <span id="w4ang">—</span></span>
+        <span class="amb"><b>状态</b> <span id="w4state">平均速度</span></span>
+      </div>
+      <p style="margin-top:12px; font-size:13px; color:var(--muted)">
+        蓝色箭头是平均速度 Δ<span class="vec">r</span>/Δ<i class="v">t</i>，橙色虚线是瞬时速度方向。
+        把 Δ<i class="v">t</i> 一路拉小，看两者如何重合。夹角趋于 0 的那一刻，平均速度就成了瞬时速度。
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 05 加速度 ============ -->
+<section class="sec" id="s5">
+  <div class="sec-head">
+    <span class="sec-num">Section 05</span>
+    <h2>加速度</h2>
+    <p class="sec-lede">速度变化分两种：快慢变、方向变。加速度把这两件事同时抓住，并可以拆开来看。</p>
+  </div>
+
+  <div class="grid2">
+    <article class="card">
+      <div class="card-head"><b>定义与分解</b><span>Acceleration</span></div>
+      <p><strong>平均加速度</strong>与<strong>瞬时加速度</strong>：</p>
+      <div class="eq"><span class="lbl">1-9</span>
+        <span class="vec">a</span> = lim<sub>Δt→0</sub>
+        <span class="frac"><span>Δ<span class="vec">v</span></span><span>Δ<i class="v">t</i></span></span>
+        = <span class="frac"><span>d<span class="vec">v</span></span><span>d<i class="v">t</i></span></span>
+        = <span class="frac"><span>d²<span class="vec">r</span></span><span>d<i class="v">t</i>²</span></span>
+      </div>
+      <p>加速度方向沿 <strong>速度变化的极限方向</strong>，一般<strong>不</strong>沿速度方向。</p>
+      <h4>切向与法向分解</h4>
+      <p>沿轨迹切线 <span class="vec">τ</span> 与法线 <span class="vec">n</span> 分解，两个分量各司其职：</p>
+      <div class="eq"><span class="lbl">1-10</span>
+        <span class="vec">a</span> = <i class="v">a</i><sub>τ</sub><span class="vec">τ</span>
+        + <i class="v">a</i><sub>n</sub><span class="vec">n</span>，
+        　<i class="v">a</i><sub>τ</sub> =
+        <span class="frac"><span>d<i class="v">v</i></span><span>d<i class="v">t</i></span></span>，
+        　<i class="v">a</i><sub>n</sub> =
+        <span class="frac"><span><i class="v">v</i>²</span><span><i class="v">ρ</i></span></span>
+      </div>
+      <table class="formula">
+        <tr><th>分量</th><th>改变什么</th><th>为零时</th></tr>
+        <tr><td><i class="v">a</i><sub>τ</sub></td><td>速率的<strong>大小</strong></td><td>匀速率运动</td></tr>
+        <tr><td><i class="v">a</i><sub>n</sub></td><td>速度的<strong>方向</strong></td><td>直线运动</td></tr>
+      </table>
+      <div class="note warn">
+        <b>常见误解</b>　“速度为零则加速度为零”——错。竖直上抛到最高点，<i class="v">v</i> = 0 而
+        <i class="v">a</i> = <i class="v">g</i> 依然存在。
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><b>交互演示</b><span>抛体中 g 的分解</span></div>
+      <div class="stage ar-4x3">
+        <div class="stage-badge">aτ 与 a<sub>n</sub></div>
+        <canvas id="cv5"></canvas>
+      </div>
+      <div class="ctrl">
+        <button class="btn on" id="w5dec">显示分解</button>
+        <button class="btn ghost" id="w5p">暂停</button>
+        <button class="btn ghost sm" id="w5r">重播</button>
+      </div>
+      <div class="readout">
+        <span><b>v</b> <span id="w5v">—</span></span>
+        <span><b>aτ</b> <span id="w5at">—</span></span>
+        <span><b>an</b> <span id="w5an">—</span></span>
+        <span class="amb"><b>ρ</b> <span id="w5rho">—</span></span>
+      </div>
+      <p style="margin-top:12px; font-size:13px; color:var(--muted)">
+        重力 <span class="vec">g</span> 是恒定的，但它在切向、法向的投影一直在变。
+        上升时 <i class="v">a</i><sub>τ</sub> 与速度反向（减速），下降时同向（加速）；
+        最高点处 <i class="v">a</i><sub>τ</sub> = 0，加速度全部用来转弯。
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 06 匀变速直线运动 ============ -->
+<section class="sec" id="s6">
+  <div class="sec-head">
+    <span class="sec-num">Section 06</span>
+    <h2>匀变速直线运动</h2>
+    <p class="sec-lede">大学物理的第一个“可解模型”：加速度恒定，一切都能用三个公式算完。</p>
+  </div>
+
+  <div class="grid2">
+    <article class="card">
+      <div class="card-head"><b>三个基本公式</b><span>Constant Acceleration</span></div>
+      <p><i class="v">a</i> = 常量，取运动方向为 <i class="v">x</i> 轴：</p>
+      <div class="eq"><span class="lbl">1-11</span>
+        <i class="v">v</i> = <i class="v">v</i>₀ + <i class="v">a t</i>
+      </div>
+      <div class="eq"><span class="lbl">1-12</span>
+        <i class="v">x</i> = <i class="v">x</i>₀ + <i class="v">v</i>₀<i class="v">t</i> + ½<i class="v">a t</i>²
+      </div>
+      <div class="eq"><span class="lbl">1-13</span>
+        <i class="v">v</i>² − <i class="v">v</i>₀² = 2<i class="v">a</i>(<i class="v">x</i> − <i class="v">x</i>₀)
+      </div>
+      <h4>图像的三条读法</h4>
+      <ul>
+        <li><i class="v">v</i>–<i class="v">t</i> 图线的<strong>斜率</strong>是加速度；</li>
+        <li><i class="v">v</i>–<i class="v">t</i> 图线下的<strong>面积</strong>是位移；</li>
+        <li><i class="v">x</i>–<i class="v">t</i> 图线的<strong>斜率</strong>是速度。</li>
+      </ul>
+      <div class="note">
+        <b>提醒</b>　式 1-13 没有 <i class="v">t</i>，适合“已知位移求速度”的题型；
+        但它只对<strong>匀变速</strong>成立，加速度变化时必须回到微积分。
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><b>交互演示</b><span>斜率与面积</span></div>
+      <div class="stage ar-16x9">
+        <div class="stage-badge">v–t 与 x–t</div>
+        <canvas id="cv6"></canvas>
+      </div>
+      <div class="ctrl">
+        <label><i class="v">v</i>₀ <input type="range" id="w6v" min="-10" max="10" step="0.5" value="2"><b id="w6vv">2.0</b></label>
+        <label><i class="v">a</i> <input type="range" id="w6a" min="-4" max="4" step="0.1" value="1.2"><b id="w6av">1.2</b></label>
+        <label><i class="v">t</i> <input type="range" id="w6t" min="0" max="6" step="0.02" value="3"><b id="w6tv">3.0</b></label>
+      </div>
+      <div class="readout">
+        <span><b>v(t)</b> <span id="w6vo">—</span></span>
+        <span><b>x(t)</b> <span id="w6xo">—</span></span>
+        <span class="amb"><b>面积=位移</b> <span id="w6s">—</span></span>
+      </div>
+      <p style="margin-top:12px; font-size:13px; color:var(--muted)">
+        拖动 <i class="v">t</i>，左图阴影面积实时累加，右图描出对应的位置。
+        把 <i class="v">a</i> 调成负值、<i class="v">v</i>₀ 调成正值，可以看到匀减速后反向回来的完整过程。
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 07 抛体运动 ============ -->
+<section class="sec" id="s7">
+  <div class="sec-head">
+    <span class="sec-num">Section 07</span>
+    <h2>抛体运动</h2>
+    <p class="sec-lede">两个独立的直线运动叠加成一条抛物线——运动的独立性原理最好的例子。</p>
+  </div>
+
+  <div class="grid2">
+    <article class="card">
+      <div class="card-head"><b>分解与结论</b><span>Projectile Motion</span></div>
+      <p>忽略空气阻力，抛体只受重力，加速度恒为 <span class="vec">g</span> 竖直向下。
+      在水平 <i class="v">x</i>、竖直 <i class="v">y</i> 方向分解：</p>
+      <div class="eq"><span class="lbl">1-14</span>
+        水平：<i class="v">a</i><sub>x</sub> = 0，<i class="v">v</i><sub>x</sub> = <i class="v">v</i>₀cos<i class="v">θ</i>
+      </div>
+      <div class="eq"><span class="lbl">1-15</span>
+        竖直：<i class="v">a</i><sub>y</sub> = −<i class="v">g</i>，<i class="v">v</i><sub>y</sub> = <i class="v">v</i>₀sin<i class="v">θ</i> − <i class="v">gt</i>
+      </div>
+      <p>由 1-14、1-15 积分并消去 <i class="v">t</i>，得轨迹方程：</p>
+      <div class="eq"><span class="lbl">1-16</span>
+        <i class="v">y</i> = <i class="v">x</i>tan<i class="v">θ</i> −
+        <span class="frac"><span><i class="v">g</i></span><span>2<i class="v">v</i>₀²cos²<i class="v">θ</i></span></span>
+        <i class="v">x</i>²
+      </div>
+      <p>三个常用结论（起抛点与落点等高）：</p>
+      <div class="eq"><span class="lbl">1-17</span>
+        射高 <i class="v">H</i> = <i class="v">v</i>₀²sin²<i class="v">θ</i> / (2<i class="v">g</i>)　
+        射程 <i class="v">R</i> = <i class="v">v</i>₀²sin2<i class="v">θ</i> / <i class="v">g</i>　
+        飞行 <i class="v">T</i> = 2<i class="v">v</i>₀sin<i class="v">θ</i>/<i class="v">g</i>
+      </div>
+      <div class="note">
+        <b>关键认识</b>　水平方向的匀速运动与竖直方向的自由落体<strong>互不干扰</strong>。
+        所以“平抛”和“自由落体”会同时落地——这是课堂演示的经典实验。
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><b>交互演示</b><span>调参看轨迹</span></div>
+      <div class="stage ar-4x3">
+        <div class="stage-badge">抛体</div>
+        <canvas id="cv7"></canvas>
+      </div>
+      <div class="ctrl">
+        <label><i class="v">v</i>₀ <input type="range" id="w7v" min="8" max="35" step="0.5" value="20"><b id="w7vv">20</b></label>
+        <label><i class="v">θ</i><input type="range" id="w7a" min="10" max="85" step="1" value="55"><b id="w7av">55°</b></label>
+      </div>
+      <div class="ctrl">
+        <button class="btn on" id="w7dec">运动分解</button>
+        <button class="btn ghost" id="w7p">暂停</button>
+        <button class="btn ghost sm" id="w7r">重播</button>
+      </div>
+      <div class="readout">
+        <span><b>R</b> <span id="w7r_">—</span></span>
+        <span><b>H</b> <span id="w7h">—</span></span>
+        <span><b>T</b> <span id="w7t_">—</span></span>
+        <span class="amb"><b>v</b> <span id="w7v_">—</span></span>
+      </div>
+      <p style="margin-top:12px; font-size:13px; color:var(--muted)">
+        打开“运动分解”，看两个投影点：上方光点匀速前进，侧边光点先减速上升再加速下落。
+        把 <i class="v">θ</i> 调到 45°，射程达到最大。
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 08 圆周运动 ============ -->
+<section class="sec" id="s8">
+  <div class="sec-head">
+    <span class="sec-num">Section 08</span>
+    <h2>圆周运动</h2>
+    <p class="sec-lede">用角度代替长度，用角速度代替速度——一套为旋转而生的语言。</p>
+  </div>
+
+  <div class="grid2">
+    <article class="card">
+      <div class="card-head"><b>角量与线量</b><span>Angular &amp; Linear</span></div>
+      <p>角位置 <i class="v">θ</i>、角速度 <i class="v">ω</i>、角加速度 <i class="v">α</i> 与线量之间由半径联系：</p>
+      <div class="eq"><span class="lbl">1-18</span>
+        <i class="v">s</i> = <i class="v">rθ</i>，　<i class="v">v</i> = <i class="v">rω</i>，　
+        <i class="v">a</i><sub>τ</sub> = <i class="v">rα</i>
+      </div>
+      <p>法向加速度（向心加速度）指向圆心，只改变方向：</p>
+      <div class="eq"><span class="lbl">1-19</span>
+        <i class="v">a</i><sub>n</sub> =
+        <span class="frac"><span><i class="v">v</i>²</span><span><i class="v">r</i></span></span>
+        = <i class="v">ω</i>²<i class="v">r</i> = <i class="v">vω</i>
+      </div>
+      <p>匀角加速转动时，与匀变速直线运动完全同构：</p>
+      <div class="eq"><span class="lbl">1-20</span>
+        <i class="v">ω</i> = <i class="v">ω</i>₀ + <i class="v">αt</i>，　
+        <i class="v">θ</i> = <i class="v">ω</i>₀<i class="v">t</i> + ½<i class="v">αt</i>²
+      </div>
+      <div class="note">
+        <b>为什么向心加速度是 v²/r</b>　速度大小不变但方向在转。转过 Δ<i class="v">θ</i> 后速度矢量转过的角度也是
+        Δ<i class="v">θ</i>，故 |Δ<span class="vec">v</span>| ≈ <i class="v">v</i>Δ<i class="v">θ</i>，
+        除以 Δ<i class="v">t</i> 得 <i class="v">a</i> = <i class="v">v</i>·d<i class="v">θ</i>/d<i class="v">t</i> = <i class="v">vω</i> = <i class="v">v</i>²/<i class="v">r</i>。
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><b>交互演示</b><span>转动中的三个矢量</span></div>
+      <div class="stage ar-4x3">
+        <div class="stage-badge">v, aτ, a<sub>n</sub></div>
+        <canvas id="cv8"></canvas>
+      </div>
+      <div class="ctrl">
+        <label><i class="v">ω</i>₀ <input type="range" id="w8w" min="0" max="3" step="0.05" value="1"><b id="w8wv">1.00</b></label>
+        <label><i class="v">α</i> <input type="range" id="w8a" min="-0.5" max="0.5" step="0.01" value="0"><b id="w8av">0.00</b></label>
+      </div>
+      <div class="ctrl">
+        <button class="btn ghost" id="w8p">暂停</button>
+        <button class="btn ghost sm" id="w8r">重置</button>
+      </div>
+      <div class="readout">
+        <span><b>ω</b> <span id="w8wo">—</span></span>
+        <span><b>v</b> <span id="w8v">—</span></span>
+        <span><b>aτ</b> <span id="w8at">—</span></span>
+        <span class="amb"><b>an</b> <span id="w8an">—</span></span>
+      </div>
+      <p style="margin-top:12px; font-size:13px; color:var(--muted)">
+        把 <i class="v">α</i> 调成非零值，质点开始加速转动：速度箭头变长（<i class="v">a</i><sub>τ</sub> 在起作用），
+        向心箭头也同时变长（因为 <i class="v">a</i><sub>n</sub> ∝ <i class="v">v</i>²）。
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 09 相对运动 ============ -->
+<section class="sec" id="s9">
+  <div class="sec-head">
+    <span class="sec-num">Section 09</span>
+    <h2>相对运动</h2>
+    <p class="sec-lede">速度是可以“相加”的——伽利略变换，也是本章唯一涉及两个参考系的地方。</p>
+  </div>
+
+  <div class="grid2">
+    <article class="card">
+      <div class="card-head"><b>伽利略变换</b><span>Galilean Transform</span></div>
+      <p>设系 <i class="v">S′</i> 相对系 <i class="v">S</i> 以速度 <span class="vec">u</span> 平动，则同一质点在两系中的位矢与速度关系为：</p>
+      <div class="eq"><span class="lbl">1-21</span>
+        <span class="vec">r</span> = <span class="vec">r</span>′ + <span class="vec">u</span><i class="v">t</i>
+      </div>
+      <div class="eq"><span class="lbl">1-22</span>
+        <span class="vec">v</span> = <span class="vec">v</span>′ + <span class="vec">u</span>
+      </div>
+      <p>这里 <span class="vec">v</span> 是<strong>绝对速度</strong>（对地），<span class="vec">v</span>′ 是<strong>相对速度</strong>（对动系），
+      <span class="vec">u</span> 是<strong>牵连速度</strong>（动系对地）。三者的关系构成一个矢量三角形。</p>
+      <div class="note warn">
+        <b>成立条件</b>　伽利略变换只在 <i class="v">u</i> ≪ <i class="v">c</i> 时成立。
+        高速情形必须换成洛伦兹变换，这正是狭义相对论的起点。
+      </div>
+      <h4>渡河问题的两个目标</h4>
+      <ul>
+        <li><strong>最短时间</strong>：船头正对对岸（<i class="v">φ</i> = 90°），<i class="v">t</i> = <i class="v">d</i>/<i class="v">v</i><sub>船</sub>；</li>
+        <li><strong>最短路径</strong>：合速度正对对岸，需上游偏角 <i class="v">φ</i> = arccos(−<i class="v">u</i>/<i class="v">v</i><sub>船</sub>)，
+          且要求 <i class="v">v</i><sub>船</sub> &gt; <i class="v">u</i>。</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><b>交互演示</b><span>渡河</span></div>
+      <div class="stage ar-3x2">
+        <div class="stage-badge">速度合成</div>
+        <canvas id="cv9"></canvas>
+      </div>
+      <div class="ctrl">
+        <label>水速 <i class="v">u</i><input type="range" id="w9u" min="0" max="4" step="0.1" value="1.6"><b id="w9uv">1.6</b></label>
+        <label>船速 <i class="v">v</i><sub>船</sub><input type="range" id="w9v" min="1" max="5" step="0.1" value="3"><b id="w9vv">3.0</b></label>
+        <label>船头 <i class="v">φ</i><input type="range" id="w9p" min="0" max="180" step="1" value="90"><b id="w9pv">90°</b></label>
+      </div>
+      <div class="ctrl">
+        <button class="btn ghost sm" id="w9fast">最短时间</button>
+        <button class="btn ghost sm" id="w9straight">正对岸</button>
+      </div>
+      <div class="readout">
+        <span><b>渡河时间</b> <span id="w9t">—</span></span>
+        <span><b>漂移</b> <span id="w9d">—</span></span>
+        <span class="amb"><b>合速度</b> <span id="w9r">—</span></span>
+      </div>
+      <p style="margin-top:12px; font-size:13px; color:var(--muted)">
+        <i class="v">φ</i> 从 0° 到 180°：0° 顺流、90° 正对对岸、180° 逆流。
+        试试把 <i class="v">u</i> 调到大于船速，再点“正对岸”——你会发现做不到。
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 10 测验 ============ -->
+<section class="sec" id="s10">
+  <div class="sec-head">
+    <span class="sec-num">Section 10</span>
+    <h2>随堂测验</h2>
+    <p class="sec-lede">四道题，覆盖本章最容易出错的地方。点选项即刻判分并给出解析。</p>
+  </div>
+
+  <article class="card quiz" id="quiz">
+    <div class="q" data-ans="2">
+      <div class="stem"><em>Q1</em>一人沿半径为 <i class="v">R</i> 的圆周走了一整圈回到出发点。关于这一过程，下列说法正确的是：</div>
+      <div class="opts">
+        <button class="opt" data-i="0"><span class="k">A</span><span>位移大小为 2π<i class="v">R</i>，路程为 2π<i class="v">R</i></span></button>
+        <button class="opt" data-i="1"><span class="k">B</span><span>位移为 0，平均速度也为 0，说明人没有动</span></button>
+        <button class="opt" data-i="2"><span class="k">C</span><span>位移为 0，路程为 2π<i class="v">R</i>，平均速度为 0 而平均速率不为 0</span></button>
+        <button class="opt" data-i="3"><span class="k">D</span><span>位移和路程都为零</span></button>
+      </div>
+      <div class="fb" hidden></div>
+    </div>
+
+    <div class="q" data-ans="1">
+      <div class="stem"><em>Q2</em>质点做曲线运动，某时刻速率为零。此时它的加速度：</div>
+      <div class="opts">
+        <button class="opt" data-i="0"><span class="k">A</span><span>一定为零</span></button>
+        <button class="opt" data-i="1"><span class="k">B</span><span>可能不为零，例如竖直上抛的最高点</span></button>
+        <button class="opt" data-i="2"><span class="k">C</span><span>一定沿速度方向</span></button>
+        <button class="opt" data-i="3"><span class="k">D</span><span>一定垂直于速度方向</span></button>
+      </div>
+      <div class="fb" hidden></div>
+    </div>
+
+    <div class="q" data-ans="3">
+      <div class="stem"><em>Q3</em>抛体运动中，若初速度大小不变而抛射角从 30° 增大到 60°，射程如何变化（忽略空气阻力）：</div>
+      <div class="opts">
+        <button class="opt" data-i="0"><span class="k">A</span><span>增大</span></button>
+        <button class="opt" data-i="1"><span class="k">B</span><span>减小</span></button>
+        <button class="opt" data-i="2"><span class="k">C</span><span>先增后减</span></button>
+        <button class="opt" data-i="3"><span class="k">D</span><span>不变，因为 sin2θ 在 30° 与 60° 处相等</span></button>
+      </div>
+      <div class="fb" hidden></div>
+    </div>
+
+    <div class="q" data-ans="0">
+      <div class="stem"><em>Q4</em>小船以相对水的速度 <i class="v">v</i> 渡河，水流速度 <i class="v">u</i> &gt; <i class="v">v</i>。船能否沿垂直于河岸的直线到达对岸？</div>
+      <div class="opts">
+        <button class="opt" data-i="0"><span class="k">A</span><span>不能，因为需要合速度垂直于岸，而 u &gt; v 时无解</span></button>
+        <button class="opt" data-i="1"><span class="k">B</span><span>能，只要船头朝上游偏转足够大的角度</span></button>
+        <button class="opt" data-i="2"><span class="k">C</span><span>能，只要调整到 φ = 90°</span></button>
+        <button class="opt" data-i="3"><span class="k">D</span><span>无法判断</span></button>
+      </div>
+      <div class="fb" hidden></div>
+    </div>
+
+    <div class="score">已答 <b id="qdone">0</b> / 4　正确 <b id="qok">0</b></div>
+  </article>
+</section>
+
+<!-- ============ 11 公式速查 ============ -->
+<section class="sec" id="s11">
+  <div class="sec-head">
+    <span class="sec-num">Section 11</span>
+    <h2>公式速查表</h2>
+    <p class="sec-lede">考前扫一眼。左边是式子，右边是它成立的条件——后者往往比前者更容易丢分。</p>
+  </div>
+
+  <div class="grid2">
+    <article class="card">
+      <div class="card-head"><b>运动学基本量</b><span>Basic</span></div>
+      <table class="formula">
+        <tr><th>公式</th><th>说明</th></tr>
+        <tr><td><span class="vec">v</span> = d<span class="vec">r</span>/d<i class="v">t</i></td><td>瞬时速度，沿轨迹切线</td></tr>
+        <tr><td><i class="v">v</i> = d<i class="v">s</i>/d<i class="v">t</i></td><td>速率，标量</td></tr>
+        <tr><td><span class="vec">a</span> = d<span class="vec">v</span>/d<i class="v">t</i> = d²<span class="vec">r</span>/d<i class="v">t</i>²</td><td>瞬时加速度</td></tr>
+        <tr><td><i class="v">a</i><sub>τ</sub> = d<i class="v">v</i>/d<i class="v">t</i></td><td>切向，改变速率</td></tr>
+        <tr><td><i class="v">a</i><sub>n</sub> = <i class="v">v</i>²/<i class="v">ρ</i></td><td>法向，改变方向</td></tr>
+      </table>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><b>三类典型运动</b><span>Models</span></div>
+      <table class="formula">
+        <tr><th>公式</th><th>条件</th></tr>
+        <tr><td><i class="v">v</i> = <i class="v">v</i>₀ + <i class="v">at</i></td><td rowspan="3">匀变速直线，<i class="v">a</i> 恒定</td></tr>
+        <tr><td><i class="v">x</i> = <i class="v">v</i>₀<i class="v">t</i> + ½<i class="v">at</i>²</td></tr>
+        <tr><td><i class="v">v</i>² − <i class="v">v</i>₀² = 2<i class="v">ax</i></td></tr>
+        <tr><td><i class="v">R</i> = <i class="v">v</i>₀²sin2<i class="v">θ</i>/<i class="v">g</i></td><td>抛体，起落等高，忽略阻力</td></tr>
+        <tr><td><i class="v">ω</i> = <i class="v">ω</i>₀ + <i class="v">αt</i></td><td>匀角加速转动</td></tr>
+      </table>
+      <div class="note">
+        <b>一句话总结</b>　运动学的全部内容，就是把
+        <span class="vec">r</span>(<i class="v">t</i>) → <span class="vec">v</span>(<i class="v">t</i>) → <span class="vec">a</span>(<i class="v">t</i>)
+        这三层关系在具体问题里算清楚：<strong>求导是已知运动求速度，积分是已知加速度求运动。</strong>
+      </div>
+    </article>
+  </div>
+
+  <footer>
+    <b>大学物理交互课件 · 第一章 质点运动学</b><br>
+    全部动画由 Canvas 实时绘制，无外部依赖，可离线使用。公式编号对应教材第一章小节顺序。<br>
+    建议教学节奏：第 1–5 节一个学时（概念与矢量），第 6–9 节一个学时（三类模型），第 10 节课堂随测。
+  </footer>
+</section>
+
+</main>
+</div>
+
+<script>
+/* ============================================================
+   框架：Canvas 初始化 / 全局动画循环 / 可见性暂停
+   ============================================================ */
+const FONT = "'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif";
+const MONO = "ui-monospace,SFMono-Regular,Menlo,monospace";
+const SERIF = "'Songti SC','Source Han Serif SC',Georgia,serif";
+
+const C = {
+  ink:'#191c22', ink2:'#3d424b', muted:'#7b7871',
+  grid:'#eeeade', grid2:'#e4dfd2', axis:'#a9a294',
+  v:'#1d4e6f', vL:'#8fb4cb',
+  a:'#b3601c', aL:'#e5c9a8',
+  path:'#c9c3b4', hot:'#b03a2e',
+  ok:'#2e7d5b', paper:'#fcfbf8'
+};
+
+const WIDGETS = [];
+let rafLast = performance.now();
+
+function initCanvas(id, onResize){
+  const c = document.getElementById(id);
+  if (!c) return null;
+  const ctx = c.getContext('2d');
+  const apply = () => {
+    const r = c.getBoundingClientRect();
+    if (r.width < 2) return;
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = Math.round(r.width * d);
+    c.height = Math.round(r.height * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    c._W = r.width; c._H = r.height;
+    if (onResize) onResize(r.width, r.height);
+  };
+  new ResizeObserver(apply).observe(c);
+  apply();
+  return { c, ctx };
+}
+
+function register(W, update, draw){
+  const w = { c:W.c, ctx:W.ctx, update, draw, visible:false };
+  WIDGETS.push(w);
+  io.observe(W.c);
+  return w;
+}
+
+const io = new IntersectionObserver(es => {
+  es.forEach(e => {
+    const w = WIDGETS.find(x => x.c === e.target);
+    if (w) w.visible = e.isIntersecting;
+  });
+}, { rootMargin: '150px 0px' });
+
+function tick(now){
+  const dt = Math.min((now - rafLast) / 1000, 0.05);
+  rafLast = now;
+  for (const w of WIDGETS){
+    if (!w.visible || !w.c._W) continue;
+    w.update && w.update(dt, now / 1000);
+    w.draw(w.ctx, w.c._W, w.c._H);
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------------- 绘图工具 ---------------- */
+function grid(ctx, W, H, step){
+  step = step || 26;
+  ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = step; x < W; x += step){ ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, H); }
+  for (let y = step; y < H; y += step){ ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); }
+  ctx.stroke();
+}
+
+function txt(ctx, s, x, y, o){
+  o = o || {};
+  const fam = o.mono ? MONO : (o.serif ? SERIF : FONT);
+  ctx.font = (o.italic ? 'italic ' : '') + (o.weight || 400) + ' ' + (o.size || 12) + 'px ' + fam;
+  ctx.fillStyle = o.color || C.ink2;
+  ctx.textAlign = o.align || 'left';
+  ctx.textBaseline = o.baseline || 'middle';
+  ctx.fillText(s, x, y);
+}
+
+function arrow(ctx, x1, y1, x2, y2, color, w, head){
+  const dx = x2 - x1, dy = y2 - y1;
+  const L = Math.hypot(dx, dy);
+  if (L < 1.2) return;
+  w = w || 2; head = head || 9;
+  const ux = dx / L, uy = dy / L;
+  const h = Math.min(head, L * 0.5);
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux * h * 0.8, y2 - uy * h * 0.8); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - ux * h - uy * h * 0.42, y2 - uy * h + ux * h * 0.42);
+  ctx.lineTo(x2 - ux * h + uy * h * 0.42, y2 - uy * h - ux * h * 0.42);
+  ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+}
+
+function dashLine(ctx, x1, y1, x2, y2, color, dash){
+  ctx.save();
+  ctx.setLineDash(dash || [4, 4]);
+  ctx.strokeStyle = color; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.restore();
+}
+
+function dot(ctx, x, y, r, color){
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = color; ctx.fill();
+}
+
+function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+function lerp(a, b, t){ return a + (b - a) * t; }
+const fmt = (v, n) => (v >= 0 ? '' : '−') + Math.abs(v).toFixed(n === undefined ? 2 : n);
+
+/* ---------------- 通用交互绑定 ---------------- */
+function bind(id, fn){
+  const el = document.getElementById(id);
+  if (!el) return null;
+  el.addEventListener('input', fn);
+  return el;
+}
+
+function setText(id, s){
+  const el = document.getElementById(id);
+  if (el && el.textContent !== s) el.textContent = s;
+}
+
+/* ============================================================
+   01 参考系：车厢内抛球
+   ============================================================ */
+(function(){
+  const W = initCanvas('cv1');
+  if (!W) return;
+
+  const U = 108;          // 车速 px/s
+  const G = 900;          // 等效重力 px/s^2
+  const VY0 = 430;
+  const TF = 2 * VY0 / G; // 滞空时间
+  const BR = 7;           // 球半径
+
+  const st = { mode:'ground', play:true, tau:0, scroll:0, trail:[], wrapKey:0 };
+
+  const gBtn = document.getElementById('w1g');
+  const tBtn = document.getElementById('w1t');
+  const pBtn = document.getElementById('w1p');
+  const badge = document.getElementById('w1badge');
+
+  function setMode(m){
+    st.mode = m; st.trail = [];
+    gBtn.classList.toggle('on', m === 'ground');
+    tBtn.classList.toggle('on', m === 'train');
+    badge.textContent = m === 'ground' ? '地面参考系' : '车厢参考系';
+  }
+  gBtn.onclick = () => setMode('ground');
+  tBtn.onclick = () => setMode('train');
+  pBtn.onclick = () => { st.play = !st.play; pBtn.textContent = st.play ? '暂停' : '播放'; };
+
+  register(W, (dt) => {
+    if (!st.play) return;
+    st.tau += dt;
+    if (st.tau > TF) st.tau -= TF;
+    st.scroll += U * dt;
+  }, (ctx, w, h) => {
+    grid(ctx, w, h, 28);
+
+    const floorY = h - 56;
+    const bw = Math.min(220, w * 0.42), bh = 118;
+    const span = w + bw + 140;
+    if (!st.init){ st.init = true; st.scroll = span * 0.42; }
+    const phase = (st.scroll % span);
+
+    // 车轮换圈时清空轨迹，避免出现横跨屏幕的假线段
+    const key = Math.floor(st.scroll / span);
+    if (key !== st.wrapKey){ st.wrapKey = key; st.trail = []; }
+
+    const carX = st.mode === 'ground' ? (phase - bw - 50) : (w - bw) / 2;
+
+    // ---- 地面 ----
+    ctx.strokeStyle = C.axis; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(0, floorY + 30); ctx.lineTo(w, floorY + 30); ctx.stroke();
+    const off = st.mode === 'train' ? -(st.scroll % 46) : 0;
+    ctx.strokeStyle = C.grid2; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = off - 46; x < w + 46; x += 46){
+      ctx.moveTo(x, floorY + 30); ctx.lineTo(x - 8, floorY + 38);
+    }
+    ctx.stroke();
+
+    // ---- 车厢 ----
+    const topY = floorY - bh;
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.rect(carX, topY, bw, bh);
+    ctx.fill(); ctx.stroke();
+    // 车窗
+    ctx.fillStyle = 'rgba(29,78,111,.07)';
+    ctx.strokeStyle = C.vL; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.rect(carX + 16, topY + 16, 52, 34);
+    ctx.rect(carX + bw - 68, topY + 16, 52, 34);
+    ctx.fill(); ctx.stroke();
+    // 地板线
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(carX + 6, floorY); ctx.lineTo(carX + bw - 6, floorY); ctx.stroke();
+    // 车轮
+    [0.26, 0.74].forEach(f => {
+      dot(ctx, carX + bw * f, floorY + 12, 9, '#fff');
+      ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(carX + bw * f, floorY + 12, 9, 0, 7); ctx.stroke();
+      dot(ctx, carX + bw * f, floorY + 12, 2, C.ink2);
+    });
+    txt(ctx, '车厢', carX + bw / 2, topY - 9, { size:11, align:'center', color:C.muted });
+
+    // ---- 球 ----
+    const hgt = Math.max(0, VY0 * st.tau - 0.5 * G * st.tau * st.tau);
+    const bx = carX + bw * 0.70;
+    const by = floorY - BR - hgt;
+
+    // 轨迹
+    if (st.mode === 'ground'){
+      st.trail.push([bx, by]);
+      if (st.trail.length > 620) st.trail.shift();
+      ctx.strokeStyle = C.aL; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      st.trail.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+      ctx.stroke();
+    } else {
+      dashLine(ctx, bx, floorY - BR, bx, floorY - BR - 100, C.aL, [4, 4]);
+    }
+
+    // 速度矢量
+    const vy = VY0 - G * st.tau;                 // 向上为正
+    const vxs = st.mode === 'ground' ? U : 0;
+    const k = 0.10;
+    arrow(ctx, bx, by, bx + vxs * k, by - vy * k, C.v, 1.8, 7);
+
+    dot(ctx, bx, by, BR, C.hot);
+    ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(bx, by, BR, 0, 7); ctx.stroke();
+
+    // ---- 说明文字 ----
+    txt(ctx, st.mode === 'ground' ? '地面系：抛物线' : '车厢系：一条竖直线',
+        12, 18, { size:11.5, color:C.ink2, weight:600 });
+    txt(ctx, st.mode === 'ground' ? 'v = v车厢 + v竖直' : 'v′ = v竖直',
+        12, 36, { size:11, color:C.muted, mono:true });
+  });
+})();
+
+/* ============================================================
+   02 / 03 / 04 共用的路径：Lissajous 8 字
+   ============================================================ */
+const PATH = (function(){
+  const AX = 4.0, AY = 2.5, T = 4.0;   // 单位：米 / 秒
+  const P = (tau) => ({
+    x: AX * Math.sin(2 * Math.PI * tau),
+    y: AY * Math.sin(4 * Math.PI * tau)
+  });
+  const V = (tau) => ({
+    x: AX * 2 * Math.PI * Math.cos(2 * Math.PI * tau) / T,
+    y: AY * 4 * Math.PI * Math.cos(4 * Math.PI * tau) / T
+  });
+  const A = (tau) => ({
+    x: -AX * 4 * Math.PI * Math.PI * Math.sin(2 * Math.PI * tau) / (T * T),
+    y: -AY * 16 * Math.PI * Math.PI * Math.sin(4 * Math.PI * tau) / (T * T)
+  });
+  function arc(t1, t2, n){
+    n = n || 600;
+    let s = 0, prev = P(t1);
+    for (let i = 1; i <= n; i++){
+      const q = P(t1 + (t2 - t1) * i / n);
+      s += Math.hypot(q.x - prev.x, q.y - prev.y);
+      prev = q;
+    }
+    return s;
+  }
+  return { AX, AY, T, P, V, A, arc };
+})();
+
+// 统一的“世界→屏幕”映射（等比例，保证几何真实）
+function makeMap(w, h){
+  const s = Math.min(w / 9.6, h / 6.4);
+  return {
+    s,
+    x: (v) => w / 2 + v * s,
+    y: (v) => h / 2 - v * s
+  };
+}
+
+/* ============================================================
+   02 位置矢量
+   ============================================================ */
+(function(){
+  const W = initCanvas('cv2');
+  if (!W) return;
+  const st = { tau: 0.18, play: false };
+
+  bind('w2t', e => { st.tau = +e.target.value; setText('w2tv', st.tau.toFixed(2)); });
+  const pb = document.getElementById('w2play');
+  pb.onclick = () => {
+    st.play = !st.play;
+    pb.classList.toggle('on', st.play);
+    pb.textContent = st.play ? '暂停' : '自动播放';
+  };
+
+  register(W, (dt) => {
+    if (!st.play) return;
+    st.tau += dt / PATH.T;
+    if (st.tau > 1) st.tau -= 1;
+    const sl = document.getElementById('w2t');
+    if (sl) sl.value = st.tau.toFixed(3);
+    setText('w2tv', st.tau.toFixed(2));
+  }, (ctx, w, h) => {
+    grid(ctx, w, h, 28);
+    const M = makeMap(w, h);
+    const p = PATH.P(st.tau);
+
+    // 轨迹
+    ctx.strokeStyle = C.path; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 500; i++){
+      const q = PATH.P(i / 500);
+      i ? ctx.lineTo(M.x(q.x), M.y(q.y)) : ctx.moveTo(M.x(q.x), M.y(q.y));
+    }
+    ctx.stroke();
+
+    // 原点
+    const ox = M.x(0), oy = M.y(0);
+    dot(ctx, ox, oy, 3.2, C.ink2);
+    txt(ctx, 'O', ox - 12, oy + 5, { italic:true, serif:true, size:12, color:C.ink2 });
+
+    const px = M.x(p.x), py = M.y(p.y);
+
+    // 分量虚线
+    dashLine(ctx, ox, oy, px, oy, C.vL, [3, 4]);
+    dashLine(ctx, px, oy, px, py, C.aL, [3, 4]);
+
+    // 位矢
+    arrow(ctx, ox, oy, px, py, C.v, 2.4, 10);
+
+    // 分量标注
+    if (Math.abs(p.x) > 0.4)
+      txt(ctx, 'x', (ox + px) / 2, oy + (p.y >= 0 ? 13 : -13),
+          { size:11, italic:true, serif:true, align:'center', color:C.v });
+    if (Math.abs(p.y) > 0.4)
+      txt(ctx, 'y', px + (p.x >= 0 ? 12 : -12), (oy + py) / 2,
+          { size:11, italic:true, serif:true, align:'center', color:C.a });
+
+    txt(ctx, 'r', ox + (px - ox) * 0.52 - 12, oy + (py - oy) * 0.52 - 4,
+        { size:13, italic:true, serif:true, color:C.v, weight:600 });
+
+    dot(ctx, px, py, 6, C.hot);
+    txt(ctx, 'P', px + 11, py - 10, { italic:true, serif:true, size:12, color:C.hot });
+
+    const r = Math.hypot(p.x, p.y);
+    setText('w2x', fmt(p.x, 2) + ' m');
+    setText('w2y', fmt(p.y, 2) + ' m');
+    setText('w2r', fmt(r, 2) + ' m');
+  });
+})();
+
+/* ============================================================
+   03 位移与路程
+   ============================================================ */
+(function(){
+  const W = initCanvas('cv3');
+  if (!W) return;
+  const st = { t1: 0, t2: 0.5 };
+
+  bind('w3a', e => { st.t1 = Math.min(+e.target.value, st.t2 - 0.01); setText('w3av', st.t1.toFixed(2)); });
+  bind('w3b', e => { st.t2 = Math.max(+e.target.value, st.t1 + 0.01); setText('w3bv', st.t2.toFixed(2)); });
+
+  function setPair(a, b){
+    st.t1 = a; st.t2 = b;
+    document.getElementById('w3a').value = a;
+    document.getElementById('w3b').value = b;
+    setText('w3av', a.toFixed(2)); setText('w3bv', b.toFixed(2));
+  }
+  document.getElementById('w3loop').onclick = () => setPair(0, 0.5);
+  document.getElementById('w3half').onclick = () => setPair(0, 0.25);
+  document.getElementById('w3small').onclick = () => setPair(0.14, 0.155);
+
+  register(W, null, (ctx, w, h) => {
+    grid(ctx, w, h, 28);
+    const M = makeMap(w, h);
+
+    // 完整轨迹
+    ctx.strokeStyle = C.path; ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (let i = 0; i <= 500; i++){
+      const q = PATH.P(i / 500);
+      i ? ctx.lineTo(M.x(q.x), M.y(q.y)) : ctx.moveTo(M.x(q.x), M.y(q.y));
+    }
+    ctx.stroke();
+
+    // 弧（路程）
+    const n = 420;
+    ctx.strokeStyle = C.a; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= n; i++){
+      const q = PATH.P(st.t1 + (st.t2 - st.t1) * i / n);
+      i ? ctx.lineTo(M.x(q.x), M.y(q.y)) : ctx.moveTo(M.x(q.x), M.y(q.y));
+    }
+    ctx.stroke();
+
+    // 弦（位移）
+    const p1 = PATH.P(st.t1), p2 = PATH.P(st.t2);
+    const x1 = M.x(p1.x), y1 = M.y(p1.y), x2 = M.x(p2.x), y2 = M.y(p2.y);
+    arrow(ctx, x1, y1, x2, y2, C.v, 2.4, 10);
+
+    dot(ctx, x1, y1, 5.5, C.a);
+    dot(ctx, x2, y2, 5.5, C.hot);
+    txt(ctx, 'A', x1 - 15, y1 - 9, { serif:true, italic:true, size:12, color:C.a });
+    txt(ctx, 'B', x2 + 10, y2 - 10, { serif:true, italic:true, size:12, color:C.hot });
+
+    // 图例
+    ctx.strokeStyle = C.v; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(14, 20); ctx.lineTo(34, 20); ctx.stroke();
+    txt(ctx, '位移 Δr', 40, 20, { size:10.5, color:C.muted });
+    ctx.strokeStyle = C.a; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(104, 20); ctx.lineTo(124, 20); ctx.stroke();
+    txt(ctx, '路程 Δs', 130, 20, { size:10.5, color:C.muted });
+
+    // 数据
+    const dr = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    const ds = PATH.arc(st.t1, st.t2);
+    if (dr < 1e-4){
+      setText('w3dr', '0.00 m');
+      setText('w3ratio', '∞');
+    } else {
+      setText('w3dr', dr.toFixed(2) + ' m');
+      setText('w3ratio', (ds / dr).toFixed(2));
+    }
+    setText('w3ds', ds.toFixed(2) + ' m');
+  });
+})();
+
+
+/* ============================================================
+   04 速度：割线 → 切线
+   ============================================================ */
+(function(){
+  const W = initCanvas('cv4');
+  if (!W) return;
+  const st = { tau: 0.22, d: 0.45 };
+  const K = 8;      // 速度显示比例 px/(m/s)
+
+  const sd = document.getElementById('w4d');
+  sd.value = String(st.d);
+
+  bind('w4t', e => { st.tau = +e.target.value; setText('w4tv', st.tau.toFixed(2)); });
+  bind('w4d', e => { st.d = +e.target.value; });
+
+  register(W, null, (ctx, w, h) => {
+    grid(ctx, w, h, 28);
+    const M = makeMap(w, h);
+
+    // 轨迹
+    ctx.strokeStyle = C.path; ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (let i = 0; i <= 500; i++){
+      const q = PATH.P(i / 500);
+      i ? ctx.lineTo(M.x(q.x), M.y(q.y)) : ctx.moveTo(M.x(q.x), M.y(q.y));
+    }
+    ctx.stroke();
+
+    const dt = 0.30 * Math.pow(0.005, st.d);       // Δτ
+    const t2 = Math.min(1, st.tau + dt);
+    const p1 = PATH.P(st.tau), p2 = PATH.P(t2);
+    const x1 = M.x(p1.x), y1 = M.y(p1.y), x2 = M.x(p2.x), y2 = M.y(p2.y);
+
+    // 弦（位移）
+    dashLine(ctx, x1, y1, x2, y2, C.aL, [3, 3]);
+
+    // 瞬时速度（切线）
+    const vv = PATH.V(st.tau);
+    arrow(ctx, x1, y1, x1 + vv.x * K, y1 - vv.y * K, C.a, 2.2, 9);
+    // 平均速度
+    const dtau = (t2 - st.tau) * PATH.T;
+    const avx = dtau > 1e-9 ? (p2.x - p1.x) / dtau : vv.x;
+    const avy = dtau > 1e-9 ? (p2.y - p1.y) / dtau : vv.y;
+    arrow(ctx, x1, y1, x1 + avx * K, y1 - avy * K, C.v, 2.6, 10);
+
+    dot(ctx, x1, y1, 6, C.hot);
+    dot(ctx, x2, y2, 4.5, C.a);
+    txt(ctx, 'P(t)', x1 + 10, y1 + 14, { size:10.5, color:C.hot, mono:true });
+    if (dt > 0.01) txt(ctx, 'P(t+Δt)', x2 + 9, y2 - 10, { size:10, color:C.a, mono:true });
+
+    // 标签：固定图例，避免随箭头重合而重叠
+    ctx.strokeStyle = C.v; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(16, 20); ctx.lineTo(40, 20); ctx.stroke();
+    txt(ctx, '平均速度 Δr/Δt', 46, 20, { size:10.5, color:C.v });
+    ctx.save(); ctx.setLineDash([5, 3]);
+    ctx.strokeStyle = C.a; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(16, 39); ctx.lineTo(40, 39); ctx.stroke();
+    ctx.restore();
+    txt(ctx, '瞬时速度 v（切线）', 46, 39, { size:10.5, color:C.a });
+
+    // 夹角
+    const ang = Math.acos(clamp((avx * vv.x + avy * vv.y) / (Math.hypot(avx, avy) * Math.hypot(vv.x, vv.y)), -1, 1)) * 180 / Math.PI;
+    setText('w4dt', (dt * PATH.T).toFixed(3) + ' s');
+    setText('w4ang', ang.toFixed(2) + '°');
+    setText('w4dv', ang < 1 ? '极小' : (dt > 0.15 ? '大' : '中'));
+    setText('w4state', ang < 1 ? '已重合' : (ang < 8 ? '趋于切线' : '平均速度'));
+  });
+})();
+
+/* ============================================================
+   05 加速度：拖体中 g 的切向/法向分解
+   ============================================================ */
+(function(){
+  const W = initCanvas('cv5');
+  if (!W) return;
+  const G = 9.8, V0 = 12, TH = 55 * Math.PI / 180;
+  const VX = V0 * Math.cos(TH), VY = V0 * Math.sin(TH);
+  const TF = 2 * VY / G;
+  const RANGE = VX * TF, HMAX = VY * VY / (2 * G);
+  const st = { t: 0, play: true, dec: true };
+
+  const pb = document.getElementById('w5p'), db = document.getElementById('w5dec');
+  pb.onclick = () => { st.play = !st.play; pb.textContent = st.play ? '暂停' : '播放'; };
+  db.onclick = () => { st.dec = !st.dec; db.classList.toggle('on', st.dec); };
+  document.getElementById('w5r').onclick = () => { st.t = 0; };
+
+  register(W, (dt) => {
+    if (!st.play) return;
+    st.t += dt;
+    if (st.t > TF + 0.8) st.t = 0;
+  }, (ctx, w, h) => {
+    grid(ctx, w, h, 28);
+    const s = Math.min((w - 96) / (RANGE * 1.08), (h - 74) / (HMAX * 1.28));
+    const ox = 58, oy = Math.min(h - 40, (h + HMAX * s) / 2);
+    const mx = x => ox + x * s;
+    const my = y => oy - y * s;
+
+    // 地面
+    ctx.strokeStyle = C.axis; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(24, oy); ctx.lineTo(w - 16, oy); ctx.stroke();
+    ctx.strokeStyle = C.grid2; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 26; x < w - 18; x += 26){ ctx.moveTo(x, oy); ctx.lineTo(x - 7, oy + 7); }
+    ctx.stroke();
+
+    // 完整轨迹（虚）
+    ctx.save(); ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = C.path; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++){
+      const tt = TF * i / 200;
+      const x = mx(VX * tt), y = my(VY * tt - 0.5 * G * tt * tt);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke(); ctx.restore();
+
+    // 顶点
+    const tap = VY / G;
+    dashLine(ctx, mx(VX * tap), my(HMAX), mx(VX * tap), oy, C.grid2, [2, 4]);
+
+    const t = Math.min(st.t, TF);
+    const px = VX * t, py = VY * t - 0.5 * G * t * t;
+    const bx = mx(px), by = my(py);
+
+    // 已走过的轨迹
+    ctx.strokeStyle = C.v; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++){
+      const tt = t * i / 120;
+      const x = mx(VX * tt), y = my(VY * tt - 0.5 * G * tt * tt);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+
+    // 速度与加速度
+    const vx = VX, vy = VY - G * t;
+    const vm = Math.hypot(vx, vy);
+    const KV = 5.4, KA = 6.4;
+    if (vm > 0.3){
+      arrow(ctx, bx, by, bx + vx * KV, by - vy * KV, C.v, 2.4, 9);
+      txt(ctx, 'v', bx + vx * KV + 7, by - vy * KV - 7, { italic:true, serif:true, size:12, color:C.v, weight:600 });
+    }
+
+    // g 分解
+    const ux = vx / vm, uy = vy / vm;
+    const at = -G * uy;                       // a·τ，带符号（沿 v 方向）
+    const anx = 0 - at * ux, any = -G - at * uy;   // a_n 矢量
+    const an = Math.hypot(anx, any);
+    const rho = an > 1e-6 ? vm * vm / an : Infinity;
+
+    if (st.dec){
+      // a_t
+      if (Math.abs(at) > 0.15)
+        arrow(ctx, bx, by, bx + at * ux * KA, by - at * uy * KA, C.a, 2.6, 9);
+      // a_n
+      if (an > 0.15)
+        arrow(ctx, bx, by, bx + anx * KA, by - any * KA, C.ok, 2.6, 9);
+
+      // 平行四边形虚线
+      dashLine(ctx, bx + at * ux * KA, by - at * uy * KA, bx, by + G * KA, C.muted, [3, 4]);
+      dashLine(ctx, bx + anx * KA, by - any * KA, bx, by + G * KA, C.muted, [3, 4]);
+
+      txt(ctx, 'aτ', bx + at * ux * KA + 8, by - at * uy * KA - 6, { size:10.5, color:C.a, mono:true });
+      txt(ctx, 'an', bx + anx * KA + 8, by - any * KA + 10, { size:10.5, color:C.ok, mono:true });
+    }
+
+    // g（总加速度，竖直向下）
+    arrow(ctx, bx, by, bx, by + G * KA, C.hot, 2.2, 9);
+    txt(ctx, 'g', bx + 8, by + G * KA + 10, { italic:true, serif:true, size:12, color:C.hot, weight:600 });
+
+    dot(ctx, bx, by, 6, C.hot);
+
+    setText('w5v', vm.toFixed(2) + ' m/s');
+    setText('w5at', fmt(at, 2) + ' m/s²');
+    setText('w5an', an.toFixed(2) + ' m/s²');
+    setText('w5rho', isFinite(rho) ? rho.toFixed(2) + ' m' : '∞');
+  });
+})();
+
+/* ============================================================
+   06 匀变速直线运动：v–t 与 x–t
+   ============================================================ */
+(function(){
+  const W = initCanvas('cv6');
+  if (!W) return;
+  const st = { v0: 2, a: 1.2, t: 3, T: 6 };
+
+  bind('w6v', e => { st.v0 = +e.target.value; setText('w6vv', st.v0.toFixed(1)); });
+  bind('w6a', e => { st.a = +e.target.value; setText('w6av', st.a.toFixed(1)); });
+  bind('w6t', e => { st.t = +e.target.value; setText('w6tv', st.t.toFixed(1)); });
+
+  const vf = t => st.v0 + st.a * t;
+  const xf = t => st.v0 * t + 0.5 * st.a * t * t;
+
+  register(W, null, (ctx, w, h) => {
+    grid(ctx, w, h, 28);
+
+    const padL = 42, padR = 14, padT = 24, padB = 34;
+    const totalW = w - padL - padR, plotH = h - padT - padB;
+    const lw = totalW * 0.56, gap = 42;
+    const L = { x: padL, y: padT, w: lw, h: plotH };
+    const Rr = { x: padL + lw + gap, y: padT, w: totalW - lw - gap, h: plotH };
+
+    // --- 值域 ---
+    const vmin = -12, vmax = 12, tmin = 0, tmax = st.T;
+    let xmin = 0, xmax = 0;
+    for (let i = 0; i <= 60; i++){
+      const v = xf(tmax * i / 60);
+      if (v < xmin) xmin = v; if (v > xmax) xmax = v;
+    }
+    const pad = Math.max(1, (xmax - xmin) * 0.12);
+    xmin -= pad; xmax += pad;
+
+    const lx = v => L.x + (v - tmin) / (tmax - tmin) * L.w;
+    const ly = v => L.y + L.h - (v - vmin) / (vmax - vmin) * L.h;
+    const rx = v => Rr.x + (v - tmin) / (tmax - tmin) * Rr.w;
+    const ry = v => Rr.y + Rr.h - (v - xmin) / (xmax - xmin) * Rr.h;
+
+    // --- 坐标轴 ---
+    function axis(box, xf_, yf_, yzero, xlabel, ylabel){
+      ctx.strokeStyle = C.axis; ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(box.x, box.y); ctx.lineTo(box.x, box.y + box.h);
+      ctx.lineTo(box.x + box.w, box.y + box.h);
+      ctx.stroke();
+      if (yzero !== null){
+        ctx.strokeStyle = C.grid2; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(box.x, yzero); ctx.lineTo(box.x + box.w, yzero); ctx.stroke();
+      }
+      txt(ctx, xlabel, box.x + box.w - 2, box.y + box.h + 18, { size:10.5, align:'right', color:C.muted, italic:true, serif:true });
+      txt(ctx, ylabel, box.x - 6, box.y - 8, { size:10.5, color:C.muted, italic:true, serif:true });
+    }
+    axis(L, lx, ly, ly(0), 't / s', 'v / (m·s⁻¹)');
+    axis(Rr, rx, ry, null, 't / s', 'x / m');
+
+    // 刻度
+    ctx.strokeStyle = C.grid2; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let t = 0; t <= tmax; t += 1){
+      ctx.moveTo(lx(t), L.y + L.h); ctx.lineTo(lx(t), L.y + L.h + 4);
+      ctx.moveTo(rx(t), Rr.y + Rr.h); ctx.lineTo(rx(t), Rr.y + Rr.h + 4);
+    }
+    ctx.stroke();
+    txt(ctx, '0', lx(0) - 2, L.y + L.h + 13, { size:9.5, color:C.muted });
+    txt(ctx, '6', lx(6) + 2, L.y + L.h + 13, { size:9.5, color:C.muted });
+
+    // --- v-t 面积 ---
+    const y0 = ly(0);
+    ctx.fillStyle = 'rgba(179,96,28,.16)';
+    ctx.beginPath();
+    ctx.moveTo(lx(0), y0);
+    for (let i = 0; i <= 80; i++){
+      const t = st.t * i / 80;
+      ctx.lineTo(lx(t), ly(vf(t)));
+    }
+    ctx.lineTo(lx(st.t), y0);
+    ctx.closePath(); ctx.fill();
+
+    // --- v-t 直线 ---
+    ctx.strokeStyle = C.v; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(lx(0), ly(vf(0))); ctx.lineTo(lx(tmax), ly(vf(tmax)));
+    ctx.stroke();
+
+    // 当前点
+    dot(ctx, lx(st.t), ly(vf(st.t)), 5, C.hot);
+    dashLine(ctx, lx(st.t), ly(vf(st.t)), lx(st.t), y0, C.aL, [3, 3]);
+
+    // 斜率三角
+    const dt = 1.2;
+    if (st.t + dt <= tmax){
+      const xA = lx(st.t), yA = ly(vf(st.t));
+      const xB = lx(st.t + dt), yB = ly(vf(st.t + dt));
+      dashLine(ctx, xA, yB, xB, yB, C.aL, [3, 3]);
+      dashLine(ctx, xA, yA, xA, yB, C.aL, [3, 3]);
+      txt(ctx, '斜率 = a', xB + 5, yB - 6, { size:10, color:C.a });
+    }
+
+    // --- x-t ---
+    ctx.strokeStyle = C.ok; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++){
+      const t = tmax * i / 120;
+      const X = rx(t), Y = ry(xf(t));
+      i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+    }
+    ctx.stroke();
+    dot(ctx, rx(st.t), ry(xf(st.t)), 5, C.hot);
+    dashLine(ctx, rx(st.t), ry(xf(st.t)), rx(st.t), Rr.y + Rr.h, C.aL, [3, 3]);
+
+     txt(ctx, '阴影面积', L.x + L.w * 0.30, y0 + 14, { size:10, color:C.a, align:'center' });
+     txt(ctx, '= 位移', L.x + L.w * 0.30, y0 + 28, { size:10, color:C.a, align:'center' });
+
+    const area = st.v0 * st.t + 0.5 * st.a * st.t * st.t;
+    setText('w6vo', vf(st.t).toFixed(2) + ' m/s');
+    setText('w6xo', xf(st.t).toFixed(2) + ' m');
+    setText('w6s', area.toFixed(2) + ' m');
+  });
+})();
+
+/* ============================================================
+   07 抛体运动
+   ============================================================ */
+(function(){
+  const W = initCanvas('cv7');
+  if (!W) return;
+  const G = 9.8;
+  const st = { v0: 20, th: 55, t: 0, play: true, dec: true };
+
+  bind('w7v', e => { st.v0 = +e.target.value; st.t = 0; setText('w7vv', st.v0.toFixed(0)); });
+  bind('w7a', e => { st.th = +e.target.value; st.t = 0; setText('w7av', st.th + '°'); });
+
+  const pb = document.getElementById('w7p'), db = document.getElementById('w7dec');
+  pb.onclick = () => { st.play = !st.play; pb.textContent = st.play ? '暂停' : '播放'; };
+  db.onclick = () => { st.dec = !st.dec; db.classList.toggle('on', st.dec); };
+  document.getElementById('w7r').onclick = () => { st.t = 0; };
+
+  const kin = () => {
+    const th = st.th * Math.PI / 180;
+    const vx = st.v0 * Math.cos(th), vy = st.v0 * Math.sin(th);
+    return { vx, vy, T: 2 * vy / G, R: vx * 2 * vy / G, H: vy * vy / (2 * G), th };
+  };
+
+  register(W, (dt) => {
+    if (!st.play) return;
+    const k = kin();
+    st.t += dt;
+    if (st.t > k.T + 0.7) st.t = 0;
+  }, (ctx, w, h) => {
+    grid(ctx, w, h, 28);
+    const k = kin();
+    const s = Math.min((w - 104) / Math.max(k.R * 1.06 + 2, 7.5),
+                       (h - 76) / Math.max(k.H * 1.22 + 1.2, 3.4));
+    const ox = 52, oy = Math.min(h - 40, (h + k.H * s) / 2);
+    const mx = x => ox + x * s;
+    const my = y => oy - y * s;
+
+    // 地面 + 刻度
+    ctx.strokeStyle = C.axis; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(24, oy); ctx.lineTo(w - 14, oy); ctx.stroke();
+    ctx.strokeStyle = C.grid2; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 26; x < w - 16; x += 26){ ctx.moveTo(x, oy); ctx.lineTo(x - 7, oy + 7); }
+    ctx.stroke();
+
+    const pt = t => ({ x: k.vx * t, y: k.vy * t - 0.5 * G * t * t });
+
+    // 完整轨迹
+    ctx.save(); ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = C.path; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 160; i++){
+      const q = pt(k.T * i / 160);
+      i ? ctx.lineTo(mx(q.x), my(q.y)) : ctx.moveTo(mx(q.x), my(q.y));
+    }
+    ctx.stroke(); ctx.restore();
+
+    // 射高/射程标注
+    dashLine(ctx, mx(k.R), oy, mx(k.R), oy - 6, C.muted, [2, 3]);
+    txt(ctx, 'R=' + k.R.toFixed(1) + 'm', mx(k.R / 2), oy + 16, { size:10.5, align:'center', color:C.muted });
+    if (k.H > 0.4){
+      dashLine(ctx, mx(k.R / 2), my(k.H), mx(k.R / 2), oy, C.grid2, [2, 4]);
+      txt(ctx, 'H', mx(k.R / 2) - 13, my(k.H / 2), { size:10.5, color:C.muted, italic:true, serif:true });
+    }
+
+    const t = Math.min(st.t, k.T);
+    const p = pt(t);
+    const bx = mx(p.x), by = my(p.y);
+
+    // 已过轨迹
+    ctx.strokeStyle = C.v; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++){
+      const q = pt(t * i / 120);
+      i ? ctx.lineTo(mx(q.x), my(q.y)) : ctx.moveTo(mx(q.x), my(q.y));
+    }
+    ctx.stroke();
+
+    // 速度
+    const vx = k.vx, vy = k.vy - G * t;
+    const KV = 3.4 * Math.min(1, 26 / st.v0);
+    arrow(ctx, bx, by, bx + vx * KV, by, C.v, 2.2, 8);
+    arrow(ctx, bx, by, bx, by - vy * KV, C.a, 2.2, 8);
+    arrow(ctx, bx, by, bx + vx * KV, by - vy * KV, C.hot, 2.4, 9);
+    txt(ctx, 'vx', bx + vx * KV + 5, by + 17, { size:10, color:C.v, mono:true });
+    txt(ctx, 'vy', bx - 16, by - vy * KV, { size:10, color:C.a, mono:true });
+
+    // 运动分解
+    if (st.dec){
+      const gx = mx(p.x), gy = my(p.y);
+      dashLine(ctx, gx, gy, gx, oy, C.vL, [3, 3]);
+      dashLine(ctx, gx, gy, ox, gy, C.aL, [3, 3]);
+      dot(ctx, gx, oy, 4, C.v);
+      dot(ctx, ox, gy, 4, C.a);
+      if (t > k.T * 0.18){
+        txt(ctx, 'x 向匀速', gx + 7, oy - 9, { size:10, color:C.v });
+        txt(ctx, 'y 向匀变速', ox + 5, gy - 11, { size:10, color:C.a });
+      }
+    }
+
+    dot(ctx, bx, by, 6, C.hot);
+
+    setText('w7r_', k.R.toFixed(1) + ' m');
+    setText('w7h', k.H.toFixed(1) + ' m');
+    setText('w7t_', k.T.toFixed(2) + ' s');
+    setText('w7v_', Math.hypot(vx, vy).toFixed(1) + ' m/s');
+  });
+})();
+
+/* ============================================================
+   08 圆周运动
+   ============================================================ */
+(function(){
+  const W = initCanvas('cv8');
+  if (!W) return;
+  const RM = 1.0;            // 半径 1 m
+  const st = { w0: 1, al: 0, t: 0, play: true };
+
+  bind('w8w', e => { st.w0 = +e.target.value; st.t = 0; setText('w8wv', st.w0.toFixed(2)); });
+  bind('w8a', e => { st.al = +e.target.value; st.t = 0; setText('w8av', st.al.toFixed(2)); });
+  const pb = document.getElementById('w8p');
+  pb.onclick = () => { st.play = !st.play; pb.textContent = st.play ? '暂停' : '播放'; };
+  document.getElementById('w8r').onclick = () => { st.t = 0; };
+
+  register(W, (dt) => {
+    if (!st.play) return;
+    st.t += dt;
+    const om = st.w0 + st.al * st.t;
+    if (om > 5 || st.t > 40) st.t = 0;
+  }, (ctx, w, h) => {
+    grid(ctx, w, h, 28);
+    const cx = w / 2, cy = h / 2 + 6;
+    const R = Math.min(w, h) * 0.31;
+
+    const om = st.w0 + st.al * st.t;
+    const th = st.w0 * st.t + 0.5 * st.al * st.t * st.t;
+
+    // 圆
+    ctx.strokeStyle = C.path; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+    dashLine(ctx, cx, cy, cx + R, cy, C.grid2, [3, 3]);
+    dot(ctx, cx, cy, 3, C.ink2);
+    txt(ctx, 'O', cx - 13, cy + 5, { italic:true, serif:true, size:11.5, color:C.ink2 });
+
+    const px = cx + R * Math.cos(th);
+    const py = cy - R * Math.sin(th);
+    const tx = -Math.sin(th), ty = -Math.cos(th);     // 切向（屏幕坐标）
+    const nx = -Math.cos(th), ny = Math.sin(th);      // 向心（屏幕坐标）
+
+    // 半径
+    dashLine(ctx, cx, cy, px, py, C.vL, [3, 3]);
+    txt(ctx, 'r', (cx + px) / 2 + 5, (cy + py) / 2 - 8, { italic:true, serif:true, size:11, color:C.v });
+
+    const v = om * RM;
+    const an = om * om * RM;
+    const at = st.al * RM;
+
+    // 速度
+    if (Math.abs(v) > 0.05){
+      const L = clamp(Math.abs(v) * 48, 24, 125) * Math.sign(v);
+      arrow(ctx, px, py, px + tx * L, py + ty * L, C.v, 2.4, 9);
+    }
+    // 向心加速度
+    if (an > 0.02){
+      const L = clamp(an * 14, 26, 128);
+      arrow(ctx, px, py, px + nx * L, py + ny * L, C.ok, 2.4, 9);
+    }
+    // 切向加速度
+    if (Math.abs(at) > 0.005){
+      const L = clamp(Math.abs(at) * 95, 22, 100) * Math.sign(at);
+      arrow(ctx, px, py, px + tx * L, py + ty * L, C.a, 2.4, 9);
+    }
+
+    dot(ctx, px, py, 6.5, C.hot);
+
+    // 角位置弧
+    ctx.strokeStyle = C.aL; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx, cy, 26, 0, -th % (2 * Math.PI), th > 0); ctx.stroke();
+
+    // 图例
+    const lg = (y, col, label, dash) => {
+      ctx.save();
+      if (dash) ctx.setLineDash([5, 3]);
+      ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(38, y); ctx.stroke();
+      ctx.restore();
+      txt(ctx, label, 44, y, { size:10.5, color:col });
+    };
+    lg(20, C.v, 'v 速度', false);
+    lg(38, C.a, 'aτ 切向', false);
+    lg(56, C.ok, 'an 向心', false);
+
+    setText('w8wo', om.toFixed(2) + ' rad/s');
+    setText('w8v', v.toFixed(2) + ' m/s');
+    setText('w8at', fmt(at, 2) + ' m/s²');
+    setText('w8an', an.toFixed(2) + ' m/s²');
+  });
+})();
+
+/* ============================================================
+   09 相对运动：渡河
+   ============================================================ */
+(function(){
+  const W = initCanvas('cv9');
+  if (!W) return;
+  const D = 20;              // 河宽 20 m
+  const st = { u: 1.6, vb: 3, phi: 90, s: 0 };
+
+  bind('w9u', e => { st.u = +e.target.value; st.s = 0; setText('w9uv', st.u.toFixed(1)); });
+  bind('w9v', e => { st.vb = +e.target.value; st.s = 0; setText('w9vv', st.vb.toFixed(1)); });
+  bind('w9p', e => { st.phi = +e.target.value; st.s = 0; setText('w9pv', st.phi + '°'); });
+
+  function setPhi(p){
+    st.phi = p; st.s = 0;
+    document.getElementById('w9p').value = p;
+    setText('w9pv', p + '°');
+  }
+  document.getElementById('w9fast').onclick = () => setPhi(90);
+  document.getElementById('w9straight').onclick = () => {
+    if (st.u <= st.vb){
+      setPhi(Math.round(Math.acos(-st.u / st.vb) * 180 / Math.PI));
+    } else {
+      setPhi(90);
+    }
+  };
+
+  register(W, (dt) => {
+    st.s += dt * 0.42;
+    if (st.s > 1.25) st.s = 0;
+  }, (ctx, w, h) => {
+    grid(ctx, w, h, 28);
+
+    const rad = st.phi * Math.PI / 180;
+    const sinp = Math.sin(rad), cosp = Math.cos(rad);
+    const canCross = sinp > 0.02;
+    const T = canCross ? D / (st.vb * sinp) : Infinity;
+    const drift = canCross ? (st.u + st.vb * cosp) * T : Infinity;
+
+    // 比例尺
+    const padX = 62, padY = 46;
+    const spanX = Math.max(Math.abs(drift), D * 0.7, 1);
+    const s = Math.min((w - padX * 2) / spanX, (h - padY * 2) / D);
+    const topY = padY;
+    const x0 = padX;
+
+    // 河岸
+    ctx.fillStyle = 'rgba(29,78,111,.045)';
+    ctx.fillRect(0, topY, w, D * s);
+    ctx.strokeStyle = C.axis; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, topY); ctx.lineTo(w, topY);
+    ctx.moveTo(0, topY + D * s); ctx.lineTo(w, topY + D * s);
+    ctx.stroke();
+    // 岸线阴影
+    ctx.strokeStyle = C.grid2; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x < w; x += 14){
+      ctx.moveTo(x, topY); ctx.lineTo(x - 6, topY - 7);
+      ctx.moveTo(x, topY + D * s); ctx.lineTo(x - 6, topY + D * s + 7);
+    }
+    ctx.stroke();
+
+    // 水流箭头（动画）
+    const ph = (performance.now() / 1000 * st.u * 22) % 64;
+    ctx.strokeStyle = C.vL; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let y = topY + 16; y < topY + D * s - 6; y += 22){
+      for (let x = -64 + ph; x < w + 64; x += 64){
+        ctx.moveTo(x, y); ctx.lineTo(x + 16, y);
+        ctx.moveTo(x + 16, y); ctx.lineTo(x + 10, y - 3.5);
+        ctx.moveTo(x + 16, y); ctx.lineTo(x + 10, y + 3.5);
+      }
+    }
+    ctx.stroke();
+
+    // 路径
+    const endX = x0 + drift * s, endY = topY + D * s;
+    if (canCross){
+      ctx.save(); ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = C.aL; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(x0, topY); ctx.lineTo(endX, endY); ctx.stroke();
+      ctx.restore();
+
+      // 正对岸参考线
+      ctx.save(); ctx.setLineDash([2, 4]);
+      ctx.strokeStyle = C.grid2; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x0, topY); ctx.lineTo(x0, endY); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 船的位置
+    const sp = clamp(st.s, 0, 1);
+    const bx = x0 + (endX - x0) * sp;
+    const by = topY + (endY - topY) * sp;
+
+    // 速度三角形
+    const kV = 24;
+    const gvx = st.u + st.vb * cosp, gvy = st.vb * sinp;
+    arrow(ctx, bx, by, bx + gvx * kV, by + gvy * kV, C.a, 2.6, 9);
+    arrow(ctx, bx, by, bx + st.vb * cosp * kV, by + st.vb * sinp * kV, C.v, 2.2, 8);
+    arrow(ctx, bx, by, bx + st.u * kV, by, C.vL, 2.2, 8);
+    txt(ctx, 'v合', bx + gvx * kV + 6, by + gvy * kV + 10, { size:10.5, color:C.a });
+    txt(ctx, 'v船', bx + st.vb * cosp * kV - 30, by + st.vb * sinp * kV, { size:10, color:C.v });
+    txt(ctx, 'u', bx + st.u * kV + 4, by - 10, { size:10, color:C.vL });
+
+    // 船
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(rad + Math.PI / 2);
+    ctx.fillStyle = C.hot;
+    ctx.beginPath();
+    ctx.moveTo(0, -9); ctx.lineTo(5.5, 7); ctx.lineTo(0, 3.5); ctx.lineTo(-5.5, 7);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // 数据
+    if (canCross){
+      setText('w9t', T.toFixed(2) + ' s');
+      setText('w9d', drift.toFixed(1) + ' m');
+      setText('w9r', Math.hypot(gvx, gvy).toFixed(2) + ' m/s');
+    } else {
+      setText('w9t', '∞');
+      setText('w9d', '无法渡河');
+      setText('w9r', st.u.toFixed(2) + ' m/s');
+    }
+
+    txt(ctx, '河宽 d = ' + D + ' m', 10, topY - 22, { size:10.5, color:C.muted });
+    if (st.u > st.vb){
+      txt(ctx, 'u > v船：无法正对岸到达', w - 12, topY - 22, { size:10.5, color:C.bad, align:'right' });
+    }
+  });
+})();
+
+/* ============================================================
+   10 随堂测验
+   ============================================================ */
+(function(){
+  const EXP = [
+    '位移是位矢的增量，绕一圈回到起点所以为零；路程是弧长 2πR。平均速度 = 位移/时间 = 0，' +
+    '而平均速率 = 路程/时间 = 2πR/t ≠ 0。这两个量的区别正体现了矢量与标量的差异。',
+    '速度为零只说明“此刻没有在动”，不说明“加速度为零”。竖直上抛的最高点 v = 0，但 a = g 依然存在，' +
+    '正是这个加速度让质点从上升转为下落。加速度看的是“速度在怎么变”，而不是速度本身有多大。',
+    '射程 R = v₀²sin2θ/g。sin60° = sin120°，而 30° 与 60° 对应 2θ = 60° 与 120°，两者的正弦值相等，' +
+    '所以射程相同。这也说明射程关于 45° 对称：互补的两个抛射角给出相同的射程。',
+    '合速度垂直于岸要求 v船·cosφ + u = 0，即 cosφ = −u/v船。由于 |cosφ| ≤ 1，必须有 u ≤ v船 才有解。' +
+    '当 u > v船 时，无论船头怎么摆，都会被水流冲向下游，不可能沿直线垂直到达对岸。'
+  ];
+
+  const qs = [...document.querySelectorAll('#quiz .q')];
+  let done = 0, ok = 0;
+
+  qs.forEach((q, qi) => {
+    const ans = +q.dataset.ans;
+    const fb = q.querySelector('.fb');
+    const opts = [...q.querySelectorAll('.opt')];
+    opts.forEach(o => {
+      o.addEventListener('click', () => {
+        if (q.dataset.done) return;
+        q.dataset.done = '1';
+        const pick = +o.dataset.i;
+        opts.forEach(x => {
+          x.disabled = true;
+          if (+x.dataset.i === ans) x.classList.add('right');
+          else if (x === o) x.classList.add('wrong');
+        });
+        const good = pick === ans;
+        fb.hidden = false;
+        fb.className = 'fb ' + (good ? 'show' : 'no');
+        fb.innerHTML = '<b>' + (good ? '正确。' : '不对。') + '</b>' + EXP[qi];
+        done++; if (good) ok++;
+        document.getElementById('qdone').textContent = done;
+        document.getElementById('qok').textContent = ok;
+      });
+    });
+  });
+})();
+
+/* 首帧统一绘制：保证未滚动到的控件也已就绪，读数不显示占位符 */
+function paintAll(){
+  WIDGETS.forEach(w => {
+    if (w.c._W > 0){
+      try {
+        w.update && w.update(0, 0);
+        w.draw(w.ctx, w.c._W, w.c._H);
+      } catch (e) {}
+    }
+  });
+}
+requestAnimationFrame(() => requestAnimationFrame(paintAll));
+window.addEventListener('load', () => setTimeout(paintAll, 80));
+
+const navLinks = [...document.querySelectorAll('aside.nav a')];
+const secs = navLinks.map(a => document.querySelector(a.getAttribute('href')));
+
+function onScroll(){
+  const h = document.documentElement;
+  const p = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+  document.getElementById('progress').style.width = (p * 100) + '%';
+
+  const y = window.scrollY + window.innerHeight * 0.32;
+  let idx = 0;
+  secs.forEach((s, i) => { if (s && s.offsetTop <= y) idx = i; });
+  navLinks.forEach((a, i) => a.classList.toggle('active', i === idx));
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', onScroll);
+onScroll();
+</script>
+</body>
+</html>
