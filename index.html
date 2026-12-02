@@ -133,6 +133,13 @@
     display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:18px;align-items:baseline;
     padding:26px 4px;transition:padding-left .45s var(--ease),background .45s var(--ease);
   }
+  a.row{cursor:pointer}
+  .live{
+    display:inline-block;vertical-align:.18em;margin-left:.7em;
+    font-family:var(--sans);font-size:10px;letter-spacing:.18em;text-indent:.18em;
+    color:var(--seal);border:1px solid currentColor;border-radius:2px;
+    padding:.14em .5em .1em;line-height:1.5;
+  }
   .work li:hover .row{padding-left:18px;background:linear-gradient(90deg,rgba(178,58,43,.045),transparent 70%)}
   .work .idx{font-family:var(--latin);font-size:11px;letter-spacing:.2em;color:var(--ink-faint)}
   .work h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(19px,2.2vw,25px);letter-spacing:.04em}
@@ -151,6 +158,9 @@
   .contact span{font-family:var(--latin);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);white-space:nowrap}
   .contact a:hover span{color:var(--seal)}
 
+  .jump{padding:34px clamp(24px,6vw,96px) 0;font-family:var(--serif);font-size:15px}
+  .jump a{border-bottom:1px solid var(--seal);padding-bottom:2px;transition:color .3s}
+  .jump a:hover{color:var(--seal)}
   footer{
     padding:38px clamp(24px,6vw,96px) 46px;display:flex;justify-content:space-between;
     align-items:center;gap:20px;flex-wrap:wrap;font-size:11.5px;letter-spacing:.1em;color:var(--ink-faint);
@@ -200,7 +210,8 @@
       <h1 class="load" style="--d:.15s">欧阳<span class="seal" aria-hidden="true"></span></h1>
       <p class="lede load" style="--d:.35s">
         用脚本搭模型，用代码做东西。<br>
-        这里放我<em>真做出来</em>的那些，以及还在琢磨的。
+        这里放我<em>真做出来</em>的那些，以及还在琢磨的。<br>
+        最下面那个实验室，可以直接玩。
       </p>
     </div>
 
@@ -236,9 +247,19 @@
       <span class="en">Working on</span>
     </div>
     <ul class="work">
-      <li class="rv" style="--d:.04s">
+      <li class="rv" style="--d:.02s">
+        <a class="row" href="labs/wave-optics.html" target="_blank" rel="noopener">
+          <span class="idx">01</span>
+          <div>
+            <h3>波动光学实验室<span class="live">在线</span></h3>
+            <p>浏览器里的三维光学台：杨氏双缝、单缝夫琅禾费与半波带、光栅缺级、圆孔艾里斑与瑞利判据。参数可拖，光强曲线实时算。</p>
+          </div>
+          <span class="yr">打开 ↗</span>
+        </a>
+      </li>
+      <li class="rv" style="--d:.06s">
         <div class="row">
-          <span class="idx">i</span>
+          <span class="idx">02</span>
           <div>
             <h3>程序化建模</h3>
             <p>在 Blender 里用脚本搭机械结构，不只是摆零件，而是让结构本身讲得通。最近的一台直列三缸发动机，从活塞行程到曲轴相位都按真实比例推。</p>
@@ -246,9 +267,9 @@
           <span class="yr">Blender · bpy</span>
         </div>
       </li>
-      <li class="rv" style="--d:.1s">
+      <li class="rv" style="--d:.12s">
         <div class="row">
-          <span class="idx">ii</span>
+          <span class="idx">03</span>
           <div>
             <h3>三维渲染</h3>
             <p>材质、灯光、构图。目标很具体：让人第一眼以为是实物照片，第二眼才发现哪里不对。</p>
@@ -256,9 +277,9 @@
           <span class="yr">Cycles</span>
         </div>
       </li>
-      <li class="rv" style="--d:.16s">
+      <li class="rv" style="--d:.18s">
         <div class="row">
-          <span class="idx">iii</span>
+          <span class="idx">04</span>
           <div>
             <h3>网页与小工具</h3>
             <p>需要什么就写什么。单文件优先，能直接打开就用，不为了框架而框架。</p>
@@ -287,6 +308,10 @@
       </a>
     </div>
   </section>
+
+  <p class="jump rv" style="--d:.05s">
+    <a href="labs/wave-optics.html" target="_blank" rel="noopener">→ 直接打开波动光学实验室</a>
+  </p>
 
   <footer>
     <span class="sig">欧阳 · 二〇二六</span>
