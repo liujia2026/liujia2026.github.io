@@ -3,333 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>欧阳 · liujia2026</title>
-<meta name="description" content="欧阳的个人主页：程序化建模、三维渲染与网页工具。liujia2026.github.io">
-<meta name="theme-color" content="#f6f2e9">
+<title>欧阳</title>
+<meta name="description" content="欧阳的个人主页：五十个在浏览器里跑的物理实验，以及用脚本做的三维模型。">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://liujia2026.github.io/">
-<meta property="og:title" content="欧阳 · liujia2026">
-<meta property="og:description" content="程序化建模、三维渲染与网页工具。">
-<meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23b23a2b'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Songti SC,serif' text-anchor='middle' fill='%23f6f2e9'%3E欧%3C/text%3E%3C/svg%3E">
-<style>
-  :root{
-    --paper:#f6f2e9;
-    --paper-deep:#efe9db;
-    --ink:#1b1714;
-    --ink-soft:#4a443c;
-    --ink-faint:#8d8578;
-    --seal:#b23a2b;
-    --rule:rgba(27,23,20,.13);
-    --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","STSong",serif;
-    --latin:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
-    --ease:cubic-bezier(.2,.7,.2,1);
-  }
-  *,*::before,*::after{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    margin:0;background:var(--paper);color:var(--ink);
-    font-family:var(--sans);font-size:16px;line-height:1.85;
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-  }
-  /* 稿纸竖线 */
-  body::before{
-    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-    background-image:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 104px);
-    opacity:.55;
-  }
-  /* 纸纹 */
-  body::after{
-    content:"";position:fixed;inset:0;z-index:99;pointer-events:none;opacity:.22;mix-blend-mode:multiply;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
-  }
-  a{color:inherit;text-decoration:none}
-  ::selection{background:var(--seal);color:var(--paper)}
-
-  .rail{
-    position:fixed;left:0;top:0;bottom:0;width:104px;z-index:3;
-    display:flex;align-items:center;justify-content:center;
-    border-right:1px solid var(--rule);
-  }
-  .rail span{
-    writing-mode:vertical-rl;font-family:var(--serif);font-size:12px;
-    letter-spacing:.42em;color:var(--ink-faint);text-transform:uppercase;
-  }
-  .rail b{color:var(--seal);font-weight:400}
-
-  main{position:relative;z-index:2;padding-left:104px}
-
-  /* ---------- hero ---------- */
-  .hero{
-    min-height:100svh;padding:72px clamp(24px,6vw,96px) 48px;
-    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;
-    gap:0 32px;align-items:start;
-    border-bottom:1px solid var(--rule);
-  }
-  .eyebrow{
-    grid-column:1/-1;display:flex;justify-content:space-between;gap:24px;
-    font-family:var(--latin);font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;
-    color:var(--ink-faint);border-bottom:1px solid var(--rule);padding-bottom:14px;
-  }
-  .eyebrow i{font-style:normal;color:var(--seal)}
-  .title-wrap{align-self:center;padding:6vh 0 0}
-  h1{
-    margin:0;font-family:var(--serif);font-weight:400;
-    font-size:clamp(84px,17vw,232px);line-height:.92;letter-spacing:.02em;
-  }
-  h1 .seal{
-    display:inline-block;vertical-align:top;margin:.2em 0 0 .14em;
-    width:.2em;height:.2em;background:var(--seal);
-    box-shadow:inset 0 0 0 1.5px rgba(246,242,233,.55);
-    transform:rotate(-1.5deg);
-  }
-  .lede{
-    margin:28px 0 0;max-width:30em;
-    font-family:var(--serif);font-size:clamp(15px,1.5vw,18px);line-height:2;
-    color:var(--ink-soft);
-  }
-  .lede em{font-style:normal;color:var(--ink);border-bottom:1px solid var(--seal);padding-bottom:1px}
-
-  .meta{
-    grid-column:2;grid-row:2;align-self:end;justify-self:end;text-align:right;
-    font-size:12.5px;line-height:2.4;color:var(--ink-faint);
-    font-family:var(--latin);letter-spacing:.06em;
-  }
-  .meta div{border-top:1px solid var(--rule);padding-top:6px;margin-top:6px}
-  .meta b{display:block;font-weight:400;color:var(--ink);font-family:var(--sans);font-size:12.5px}
-
-  .hero-foot{
-    grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
-    font-size:12px;color:var(--ink-faint);letter-spacing:.08em;
-  }
-  .scroll{display:inline-flex;align-items:center;gap:10px;font-family:var(--latin);text-transform:uppercase;font-size:10.5px;letter-spacing:.3em}
-  .scroll::before{content:"";width:40px;height:1px;background:var(--ink-faint);animation:slide 2.6s var(--ease) infinite}
-  @keyframes slide{0%,100%{transform:scaleX(.35);transform-origin:left}50%{transform:scaleX(1);transform-origin:left}}
-
-  /* ---------- sections ---------- */
-  .sec{padding:clamp(56px,9vh,112px) clamp(24px,6vw,96px);border-bottom:1px solid var(--rule);position:relative}
-  .sec-head{display:flex;align-items:baseline;gap:22px;margin-bottom:clamp(32px,5vh,56px)}
-  .num{
-    font-family:var(--latin);font-size:12px;letter-spacing:.22em;color:var(--seal);
-    padding-top:4px;min-width:2.4em;
-  }
-  .sec-head h2{
-    margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(26px,3.4vw,40px);letter-spacing:.06em;
-  }
-  .sec-head .en{
-    margin-left:auto;font-family:var(--latin);font-size:10.5px;letter-spacing:.3em;
-    text-transform:uppercase;color:var(--ink-faint);
-  }
-  .prose{max-width:34em;font-family:var(--serif);font-size:clamp(15px,1.45vw,17.5px);line-height:2.15;color:var(--ink-soft)}
-  .prose p{margin:0 0 1.5em}
-  .prose p:last-child{margin-bottom:0}
-  .prose .drop{float:left;font-size:3.05em;line-height:.86;padding:.06em .16em 0 0;color:var(--seal);font-family:var(--serif)}
-
-  .work{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
-  .work li{border-bottom:1px solid var(--rule)}
-  .work .row{
-    display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:18px;align-items:baseline;
-    padding:26px 4px;transition:padding-left .45s var(--ease),background .45s var(--ease);
-  }
-  a.row{cursor:pointer}
-  .live{
-    display:inline-block;vertical-align:.18em;margin-left:.7em;
-    font-family:var(--sans);font-size:10px;letter-spacing:.18em;text-indent:.18em;
-    color:var(--seal);border:1px solid currentColor;border-radius:2px;
-    padding:.14em .5em .1em;line-height:1.5;
-  }
-  .work li:hover .row{padding-left:18px;background:linear-gradient(90deg,rgba(178,58,43,.045),transparent 70%)}
-  .work .idx{font-family:var(--latin);font-size:11px;letter-spacing:.2em;color:var(--ink-faint)}
-  .work h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(19px,2.2vw,25px);letter-spacing:.04em}
-  .work p{margin:6px 0 0;font-size:13.5px;line-height:1.8;color:var(--ink-faint);max-width:38em}
-  .work .yr{font-family:var(--latin);font-size:11px;letter-spacing:.18em;color:var(--ink-faint);white-space:nowrap}
-  .work li:hover .yr{color:var(--seal)}
-
-  .contact{display:grid;gap:0;border-top:1px solid var(--rule);max-width:52em}
-  .contact a{
-    display:flex;justify-content:space-between;align-items:center;gap:20px;
-    padding:22px 2px;border-bottom:1px solid var(--rule);
-    font-family:var(--serif);font-size:clamp(17px,1.9vw,21px);
-    transition:color .35s var(--ease),padding-left .45s var(--ease);
-  }
-  .contact a:hover{color:var(--seal);padding-left:14px}
-  .contact span{font-family:var(--latin);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);white-space:nowrap}
-  .contact a:hover span{color:var(--seal)}
-
-  .jump{padding:34px clamp(24px,6vw,96px) 0;font-family:var(--serif);font-size:15px}
-  .jump a{border-bottom:1px solid var(--seal);padding-bottom:2px;transition:color .3s}
-  .jump a:hover{color:var(--seal)}
-  footer{
-    padding:38px clamp(24px,6vw,96px) 46px;display:flex;justify-content:space-between;
-    align-items:center;gap:20px;flex-wrap:wrap;font-size:11.5px;letter-spacing:.1em;color:var(--ink-faint);
-  }
-  footer .sig{font-family:var(--serif);letter-spacing:.3em}
-  footer a{border-bottom:1px solid transparent;transition:border-color .3s}
-  footer a:hover{border-color:var(--seal);color:var(--seal)}
-
-  /* ---------- motion ---------- */
-  .rv{opacity:0;transform:translateY(20px);transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0s)}
-  .rv.in{opacity:1;transform:none}
-  .load{opacity:0;transform:translateY(26px);animation:rise 1.15s var(--ease) forwards;animation-delay:var(--d,0s)}
-  @keyframes rise{to{opacity:1;transform:none}}
-
-  @media (max-width:860px){
-    body::before{background-image:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 64px)}
-    .rail{display:none}
-    main{padding-left:0}
-    .hero{grid-template-columns:1fr;grid-template-rows:auto auto auto;padding-top:40px}
-    .meta{grid-column:1;grid-row:3;justify-self:start;text-align:left;margin-top:34px}
-    .hero-foot{grid-row:4;margin-top:34px}
-    .work .row{grid-template-columns:2em minmax(0,1fr);gap:12px}
-    .work .yr{grid-column:2;padding-top:4px}
-    .sec-head .en{display:none}
-    h1{font-size:clamp(72px,22vw,120px)}
-  }
-  @media (prefers-reduced-motion:reduce){
-    *{animation:none!important;transition:none!important}
-    .rv,.load{opacity:1!important;transform:none!important}
-  }
-</style>
-<noscript><style>.rv,.load{opacity:1!important;transform:none!important}</style></noscript>
+<meta property="og:title" content="欧阳">
+<meta property="og:description" content="五十个在浏览器里跑的物理实验，以及用脚本做的三维模型。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23b23a2b'/%3E%3Ctext x='32' y='46' font-size='40' font-family='Songti SC,serif' text-anchor='middle' fill='%23f6f2e9'%3E欧%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="wrap">
 
-<aside class="rail" aria-hidden="true"><span>个人主页 <b>·</b> personal index</span></aside>
-
-<main>
-
-  <header class="hero">
-    <div class="eyebrow load" style="--d:.05s">
-      <span>Vol. 01 — <i>二〇二六</i></span>
-      <span>UTC +8</span>
-    </div>
-
-    <div class="title-wrap">
-      <h1 class="load" style="--d:.15s">欧阳<span class="seal" aria-hidden="true"></span></h1>
-      <p class="lede load" style="--d:.35s">
-        用脚本搭模型，用代码做东西。<br>
-        这里放我<em>真做出来</em>的那些，以及还在琢磨的。<br>
-        最下面那个实验室，五十个实验都能直接玩。
-      </p>
-    </div>
-
-    <div class="meta load" style="--d:.5s">
-      <div>HANDLE<b>liujia2026</b></div>
-      <div>FIELD<b>三维 · 渲染 · 网页</b></div>
-      <div>STATUS<b>开放交流</b></div>
-    </div>
-
-    <div class="hero-foot load" style="--d:.65s">
-      <span class="scroll">向下</span>
-      <span>© 2026</span>
+  <header class="top">
+    <div class="who">
+      <svg class="avatar" viewBox="0 0 104 104" role="img" aria-label="朱印">
+        <circle cx="52" cy="52" r="52" fill="#b23a2b"/>
+        <text x="52" y="71" font-size="52" font-family="Songti SC,STSong,serif" text-anchor="middle" fill="#f6f2e9">欧</text>
+      </svg>
+      <div>
+        <h1>欧阳</h1>
+        <p class="sub">用脚本做模型，也做能在浏览器里跑的物理实验。</p>
+        <p class="links">
+          <a href="https://github.com/liujia2026">GitHub</a>
+          <a href="labs/">实验室</a>
+          <a href="mailto:haofeifei117@163.com">邮箱</a>
+        </p>
+      </div>
     </div>
   </header>
 
-  <section class="sec" aria-labelledby="s1">
-    <div class="sec-head rv">
-      <span class="num">01</span>
-      <h2 id="s1">关于</h2>
-      <span class="en">About</span>
-    </div>
-    <div class="prose">
-      <p class="rv" style="--d:.06s"><span class="drop">我</span>是个喜欢动手的人。比起把教程看完，更愿意先把东西做出来——程序化建模、材质灯光、渲染出片，或者干脆从零写一个页面，让它真的能上线。</p>
-      <p class="rv" style="--d:.12s">做事偏务实：能跑起来、看着像那么回事、以后还改得动，才算完成。所以这里不会有太多计划，只有已经发生的事。</p>
-      <p class="rv" style="--d:.18s">更新不快。但每一条都是真的。</p>
-    </div>
-  </section>
+  <div class="sep">＊ ＊ ＊</div>
 
-  <section class="sec" aria-labelledby="s2">
-    <div class="sec-head rv">
-      <span class="num">02</span>
-      <h2 id="s2">在做</h2>
-      <span class="en">Working on</span>
-    </div>
-    <ul class="work">
-      <li class="rv" style="--d:.02s">
-        <a class="row" href="labs/wave-optics.html" target="_blank" rel="noopener">
-          <span class="idx">01</span>
-          <div>
-            <h3>波动光学实验室<span class="live">在线</span></h3>
-            <p>浏览器里的三维光学台：杨氏双缝、单缝夫琅禾费与半波带、光栅缺级、圆孔艾里斑与瑞利判据。参数可拖，光强曲线实时算。</p>
-          </div>
-          <span class="yr">打开 ↗</span>
-        </a>
-      </li>
-      <li class="rv" style="--d:.06s">
-        <div class="row">
-          <span class="idx">02</span>
-          <div>
-            <h3>程序化建模</h3>
-            <p>在 Blender 里用脚本搭机械结构，不只是摆零件，而是让结构本身讲得通。最近的一台直列三缸发动机，从活塞行程到曲轴相位都按真实比例推。</p>
-          </div>
-          <span class="yr">Blender · bpy</span>
-        </div>
-      </li>
-      <li class="rv" style="--d:.12s">
-        <div class="row">
-          <span class="idx">03</span>
-          <div>
-            <h3>三维渲染</h3>
-            <p>材质、灯光、构图。目标很具体：让人第一眼以为是实物照片，第二眼才发现哪里不对。</p>
-          </div>
-          <span class="yr">Cycles</span>
-        </div>
-      </li>
-      <li class="rv" style="--d:.18s">
-        <div class="row">
-          <span class="idx">04</span>
-          <div>
-            <h3>网页与小工具</h3>
-            <p>需要什么就写什么。单文件优先，能直接打开就用，不为了框架而框架。</p>
-          </div>
-          <span class="yr">HTML · JS</span>
-        </div>
-      </li>
+  <section>
+    <h2>最近</h2>
+
+    <ul class="list">
+      <li><span class="y">2026</span>把五十个物理实验搬到了<a href="labs/">实验室</a>：干涉、衍射、偏振、几何光学、电磁、近代，一共八类，点开就能拖动参数。</li>
+      <li><span class="y">2026</span>用 Blender 的 Python 接口搭了一台直列三缸发动机，活塞行程、曲轴相位都按真实比例推出来，出了渲染图和可编辑的模型文件。</li>
+      <li><span class="y">2026</span>这个站自己也是一件作品：两个静态文件，没有框架，没有脚本，打开就能读。</li>
     </ul>
   </section>
 
-  <section class="sec" aria-labelledby="s3">
-    <div class="sec-head rv">
-      <span class="num">03</span>
-      <h2 id="s3">联系</h2>
-      <span class="en">Contact</span>
-    </div>
-    <div class="contact">
-      <a class="rv" style="--d:.04s" href="https://github.com/liujia2026" target="_blank" rel="noopener">
-        GitHub<span>@liujia2026</span>
-      </a>
-      <a class="rv" style="--d:.1s" href="https://github.com/liujia2026/liujia2026.github.io/issues" target="_blank" rel="noopener">
-        有话直说<span>开个 issue</span>
-      </a>
-      <a class="rv" style="--d:.16s" href="https://github.com/liujia2026/liujia2026.github.io" target="_blank" rel="noopener">
-        本站源码<span>GitHub Pages</span>
-      </a>
-    </div>
+  <div class="sep">＊ ＊ ＊</div>
+
+  <section>
+    <h2>实验室</h2>
+    <p>五十个在浏览器里直接跑的三维实验。参数都能拖，光路、读数、曲线实时跟着变，不用装任何东西。</p>
+
+    <ol class="group">
+      <li><a href="labs/wave-optics.html">波动光学实验室</a>　<span class="d">双缝、单缝、光栅、艾里斑四个实验放在一间屋里，光强曲线实时算。</span></li>
+      <li><a href="labs/polarization.html">偏振光学实验室</a>　<span class="d">从起偏检偏到旋光，九个偏振实验串成一条线。</span></li>
+      <li><a href="labs/spectrometer-vernier.html">分光计 · 光栅光谱测量</a>　<span class="d">拖望远镜、读双游标到一分，汞灯定光栅常数，再反推未知波长。</span></li>
+      <li><a href="labs/grating-spectrometer.html">光栅光谱 · 学生实验模拟</a>　<span class="d">低压汞灯、六百线光栅、双游标读数，整段实验流程走一遍。</span></li>
+      <li><a href="labs/michelson.html">迈克尔逊干涉仪</a>　<span class="d">动一面镜子，数条纹移动量测微小长度。</span></li>
+      <li><a href="labs/birefringence.html">双折射 · 寻常光与非寻常光</a>　<span class="d">方解石里，一束光分成两束走。</span></li>
+      <li><a href="labs/millikan.html">密立根油滴</a>　<span class="d">油滴悬停，电压一调就量出电荷。</span></li>
+      <li><a href="labs/young-double-slit.html">杨氏双缝干涉</a>　<span class="d">相干光源、双缝、波场与观察屏，一条链看清。</span></li>
+    </ol>
+
+    <p style="margin-top:22px"><a href="labs/">全部五十个实验 →</a></p>
   </section>
 
-  <p class="jump rv" style="--d:.05s">
-    <a href="labs/index.html">→ 实验室：五十个交互实验，直接能玩</a>
-  </p>
+  <div class="sep">＊ ＊ ＊</div>
+
+  <section>
+    <h2>做过的</h2>
+
+    <h3><a href="https://github.com/liujia2026">直列三缸发动机</a></h3>
+    <p>不摆零件，让结构本身讲得通：缸径、行程、连杆长度、三拐相位都是参数，改一个数，整机跟着变。交付渲染图，以及可以继续改的模型文件。</p>
+
+    <h3>评估材料按样表重排</h3>
+    <p>把一堆散着的材料，按四百五十五张参考样表重新拆进三十九个观测点，一千一百多份文件各归其位，另附一张对照表。这件事不难，但很花耐心。</p>
+
+    <h3>网页里的小东西</h3>
+    <p>需要什么就写什么。单文件优先，能直接打开就用，不为了框架而框架。</p>
+  </section>
+
+  <div class="sep">＊ ＊ ＊</div>
+
+  <section>
+    <h2>关于</h2>
+    <p>物理出身，喜欢把抽象的东西做成能动手的：一个公式如果能拖一拖、看它当场变，才算真的懂了。</p>
+    <p>所以这里的实验都不只是动画。参数是真的，读数是真的，错了也会跟着错。</p>
+    <p>做事偏务实：能跑起来、看着像那么回事、以后还改得动，才算完成。更新不快，但写上去的都是做过的。</p>
+  </section>
+
+  <div class="sep">＊ ＊ ＊</div>
+
+  <section>
+    <h2>联系</h2>
+    <ul class="list">
+      <li><a href="https://github.com/liujia2026">GitHub</a>　<span class="d">代码和这些东西都在这里。</span></li>
+      <li><a href="https://github.com/liujia2026/liujia2026.github.io/issues">开个 issue</a>　<span class="d">有想法、发现问题，直接说。</span></li>
+      <li><a href="mailto:haofeifei117@163.com">haofeifei117@163.com</a>　<span class="d">正经事写信。</span></li>
+    </ul>
+  </section>
 
   <footer>
-    <span class="sig">欧阳 · 二〇二六</span>
-    <span>托管于 <a href="https://pages.github.com" target="_blank" rel="noopener">GitHub Pages</a> · 单文件手写</span>
+    <div>© 2026 欧阳</div>
+    <div class="fine">本站是纯 HTML 与 CSS 的静态文件，放在 GitHub Pages 上，没有用任何框架，也没有一行脚本。</div>
   </footer>
 
-</main>
-
-<script>
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.rv').forEach(el => io.observe(el));
-  document.querySelectorAll('.load').forEach(el => {
-    el.addEventListener('animationend', () => el.classList.add('in'), { once: true });
-  });
-  // 兜底：脚本异常或观察器未触发时，2.5s 后全部显示
-  setTimeout(() => document.querySelectorAll('.rv:not(.in)').forEach(el => el.classList.add('in')), 2500);
-</script>
+</div>
 </body>
 </html>

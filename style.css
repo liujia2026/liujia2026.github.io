@@ -1,0 +1,81 @@
+/* 全站样式表。只用到一个文件，没有任何框架、没有任何脚本。 */
+
+:root{
+  --ink:#232323;
+  --muted:#8e8e8e;
+  --rule:#e6e6e6;
+  --seal:#b23a2b;
+}
+
+*{box-sizing:border-box}
+
+html{font-size:16px;-webkit-text-size-adjust:100%}
+
+body{
+  margin:0;
+  background:#fff;
+  color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-size:17px;
+  line-height:1.9;
+  -webkit-font-smoothing:antialiased;
+}
+
+.wrap{max-width:720px;margin:0 auto;padding:0 24px}
+
+a{
+  color:var(--ink);
+  text-decoration:underline;
+  text-decoration-color:#c9c9c9;
+  text-decoration-thickness:1px;
+  text-underline-offset:3px;
+  transition:color .15s,text-decoration-color .15s;
+}
+a:hover{color:var(--seal);text-decoration-color:var(--seal)}
+
+h1{font-size:38px;font-weight:500;line-height:1.25;margin:0;letter-spacing:.02em}
+.sub{margin:8px 0 0;color:var(--muted);font-size:17px}
+
+h2{
+  font-size:14px;font-weight:500;letter-spacing:.26em;color:var(--muted);
+  margin:0 0 16px;
+}
+h3{font-size:16px;font-weight:500;margin:26px 0 8px}
+
+p{margin:0 0 1.2em}
+p:last-child{margin-bottom:0}
+
+header.top{padding:64px 0 0}
+.who{display:flex;align-items:flex-start;gap:26px;flex-wrap:wrap}
+.avatar{width:104px;height:104px;flex:none;border-radius:50%;display:block}
+.links{margin:22px 0 0;color:var(--muted);font-size:15px}
+.links a{margin-right:14px;white-space:nowrap}
+
+.sep{
+  margin:52px 0;text-align:center;color:#d0d0d0;
+  letter-spacing:.8em;font-size:15px;
+}
+
+section{margin:0 0 8px}
+
+ul.list{margin:0;padding:0;list-style:none}
+ul.list li{
+  margin:0 0 14px;padding-left:1.15em;text-indent:-1.15em;
+}
+ul.list li .d{color:var(--muted)}
+ul.list li .y{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:.6em}
+
+ol.group{margin:0;padding:0;list-style:none}
+ol.group li{margin:0 0 10px;padding-left:1.15em;text-indent:-1.15em}
+ol.group li .d{color:var(--muted)}
+
+footer{padding:8px 0 72px;color:var(--muted);font-size:14px;line-height:1.9}
+footer .fine{margin-top:10px;color:#b0b0b0}
+
+@media (max-width:560px){
+  header.top{padding-top:40px}
+  h1{font-size:31px}
+  .avatar{width:76px;height:76px}
+  .sep{margin:40px 0}
+  body{font-size:16px}
+}

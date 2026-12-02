@@ -3,420 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实验室 · 50 个交互实验 · 欧阳</title>
-<meta name="description" content="五十个在浏览器里跑的物理交互实验：干涉、衍射、偏振、几何光学、电磁、近代物理。three.js 实时渲染，参数可拖，点开就玩。">
-<meta name="theme-color" content="#f6f2e9">
-<meta property="og:type" content="website">
+<title>实验室 · 欧阳</title>
+<meta name="description" content="五十个在浏览器里直接跑的物理交互实验：干涉、衍射、偏振、几何光学、电磁、近代物理。">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:url" content="https://liujia2026.github.io/labs/">
 <meta property="og:title" content="实验室 · 欧阳">
-<meta property="og:description" content="五十个浏览器里跑的物理交互实验，three.js 实时渲染。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23b23a2b'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Songti SC,serif' text-anchor='middle' fill='%23f6f2e9'%3E欧%3C/text%3E%3C/svg%3E">
+<meta property="og:description" content="五十个在浏览器里直接跑的物理交互实验。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23b23a2b'/%3E%3Ctext x='32' y='46' font-size='40' font-family='Songti SC,serif' text-anchor='middle' fill='%23f6f2e9'%3E欧%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
 <style>
-  :root{
-    --paper:#f6f2e9;--ink:#1b1714;--ink-soft:#4a443c;--ink-faint:#8d8578;
-    --seal:#b23a2b;--rule:rgba(27,23,20,.13);
-    --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","STSong",serif;
-    --latin:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
-    --ease:cubic-bezier(.2,.7,.2,1);
-  }
-  *,*::before,*::after{box-sizing:border-box}
-  html{scroll-behavior:smooth;scroll-padding-top:96px}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.85;-webkit-font-smoothing:antialiased}
-  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 104px);opacity:.5}
-  body::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;opacity:.2;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
-  a{color:inherit;text-decoration:none}
-  ::selection{background:var(--seal);color:var(--paper)}
-  .wrap{position:relative;z-index:2;max-width:1320px;margin:0 auto;padding:0 clamp(20px,4.5vw,60px)}
-
-  header.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0 18px;border-bottom:1px solid var(--rule);font-size:12px;letter-spacing:.14em;color:var(--ink-faint)}
-  header.top .back{font-family:var(--serif);font-size:14px;letter-spacing:.08em;color:var(--ink)}
-  header.top .back::before{content:"← ";color:var(--seal)}
-  header.top .back:hover{color:var(--seal)}
-
-  .hero{padding:clamp(34px,6vh,68px) 0 clamp(18px,3vh,32px);display:flex;align-items:baseline;gap:22px;flex-wrap:wrap}
-  .hero h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(48px,8vw,104px);line-height:.95;letter-spacing:.04em}
-  .hero .en{font-family:var(--latin);font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-faint)}
-  .hero .count{font-family:var(--latin);font-size:11px;letter-spacing:.22em;color:var(--seal);margin-left:auto}
-  .intro{max-width:38em;margin:0 0 clamp(22px,3vh,34px);font-family:var(--serif);font-size:clamp(15px,1.4vw,17px);line-height:2.05;color:var(--ink-soft)}
-  .intro em{font-style:normal;color:var(--ink);border-bottom:1px solid var(--seal);padding-bottom:1px}
-
-  nav.cats{
-    position:sticky;top:0;z-index:20;margin:0 calc(-1 * clamp(20px,4.5vw,60px)) clamp(20px,3vh,34px);
-    padding:12px clamp(20px,4.5vw,60px);
-    background:rgba(246,242,233,.92);backdrop-filter:blur(8px);
-    border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
-    display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;font-size:12.5px;letter-spacing:.06em;color:var(--ink-soft);
-  }
-  nav.cats::-webkit-scrollbar{display:none}
-  nav.cats a{white-space:nowrap;padding:5px 10px;border:1px solid transparent;border-radius:2px;transition:.3s var(--ease)}
-  nav.cats a:hover{color:var(--seal);border-color:var(--rule)}
-
-  .sec{padding-bottom:clamp(26px,4vh,44px)}
-  .sec-head{display:flex;align-items:baseline;gap:14px;padding:10px 0 18px;border-bottom:1px solid var(--rule);margin-bottom:clamp(18px,3vh,28px)}
-  .sec-head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(22px,2.4vw,30px);letter-spacing:.1em}
-  .sec-head .cnt{font-family:var(--latin);font-size:11px;letter-spacing:.2em;color:var(--seal)}
-
-  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.2vw,34px) clamp(16px,2vw,28px)}
-  .lab{display:block}
-  .thumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0b0d12;box-shadow:0 1px 0 rgba(27,23,20,.14)}
-  .thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
-  .thumb::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(246,242,233,.14)}
-  .lab .row{display:flex;align-items:baseline;gap:10px;margin-top:12px}
-  .lab .n{font-family:var(--latin);font-size:10.5px;letter-spacing:.14em;color:var(--ink-faint)}
-  .lab h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(16px,1.45vw,19px);letter-spacing:.03em;transition:color .3s var(--ease);line-height:1.5}
-  .lab .go{margin-left:auto;font-family:var(--latin);font-size:10px;letter-spacing:.18em;color:var(--ink-faint);opacity:0;transform:translateX(-4px);transition:.35s var(--ease)}
-  .lab p{margin:6px 0 0;font-size:12.5px;line-height:1.8;color:var(--ink-faint)}
-  .lab:hover h3{color:var(--seal)}
-  .lab:hover .thumb img{transform:scale(1.04)}
-  .lab:hover .go{opacity:1;transform:none;color:var(--seal)}
-
-  footer{border-top:1px solid var(--rule);margin-top:clamp(24px,4vh,48px);padding:28px 0 56px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:11.5px;letter-spacing:.1em;color:var(--ink-faint)}
-  footer a{border-bottom:1px solid transparent;transition:.3s}
-  footer a:hover{border-color:var(--seal);color:var(--seal)}
-  footer .sig{font-family:var(--serif);letter-spacing:.3em}
-
-  @media (max-width:1100px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
-  @media (max-width:760px){
-    .grid{grid-template-columns:1fr}
-    body::before{background-image:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 64px)}
-    .hero .count{margin-left:0;width:100%}
-    .lab p{font-size:13px}
-  }
-  @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+  h1{font-size:34px;font-weight:500;margin:0}
+  h3{font-size:15px;letter-spacing:.14em;color:#8e8e8e;font-weight:500;margin:34px 0 10px}
+  h3 .n{margin-left:10px;font-size:12px;color:#b9b9b9;letter-spacing:.1em}
+  ol.group li{margin-bottom:9px}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header class="top">
-    <a class="back" href="../index.html">欧阳</a>
-    <span>交互实验 · 浏览器里跑</span>
+  <header class="top" style="padding-bottom:0">
+    <p style="margin:0 0 26px"><a href="../index.html">← 欧阳</a></p>
+    <h1>实验室</h1>
+    <p class="sub">五十个在浏览器里直接跑的三维实验。参数都能拖，光路、读数、曲线实时跟着变，不用装任何东西。</p>
   </header>
 
-  <section class="hero">
-    <h1>实验室</h1>
-    <span class="en">Interactive Labs</span>
-    <span class="count">50 / 全部可玩</span>
-  </section>
+  <div class="sep">＊ ＊ ＊</div>
 
-  <p class="intro">
-    五十个在浏览器里直接跑的三维实验，从<em>干涉条纹</em>到<em>范德格拉夫起电机</em>。
-    参数都能拖，光路、读数、曲线实时跟着变；不用装东西，点开就是。
-  </p>
-
-  <nav class="cats"><a href="#c0">综合 4</a> · <a href="#c1">干涉 14</a> · <a href="#c2">衍射 11</a> · <a href="#c3">偏振 5</a> · <a href="#c4">几何光学 3</a> · <a href="#c5">电磁 7</a> · <a href="#c6">近代 2</a> · <a href="#c7">其他 4</a></nav>
-
-  <section class="sec" id="c0">
-    <div class="sec-head">
-      <h2>综合</h2><span class="cnt">04</span>
-    </div>
-    <div class="grid">
-      <a class="lab" href="wave-optics.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/wave-optics.jpg" alt="波动光学实验室 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">01</span><h3>波动光学实验室</h3><span class="go">打开 ↗</span></div>
-        <p>双缝、单缝、光栅、艾里斑四个实验放在一间屋子里，参数可拖、光强曲线实时算。</p>
-      </a>
-      <a class="lab" href="polarization.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/polarization.jpg" alt="偏振光学实验室 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">02</span><h3>偏振光学实验室</h3><span class="go">打开 ↗</span></div>
-        <p>九个偏振实验串成一条线：起偏检偏、马吕斯、波片、旋光、布儒斯特角。</p>
-      </a>
-      <a class="lab" href="grating-spectrometer.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/grating-spectrometer.jpg" alt="光栅光谱 · 学生实验模拟 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">03</span><h3>光栅光谱 · 学生实验模拟</h3><span class="go">打开 ↗</span></div>
-        <p>低压汞灯、600 线/mm 光栅、双游标读数、望远镜视场——整段实验流程走一遍。</p>
-      </a>
-      <a class="lab" href="spectrometer-vernier.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/spectrometer-vernier.jpg" alt="分光计 · 光栅光谱测量 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">04</span><h3>分光计 · 光栅光谱测量</h3><span class="go">打开 ↗</span></div>
-        <p>拖望远镜、读双游标到 1′、Enter 记数；汞灯定光栅常数，再换未知光源反推波长。</p>
-      </a>
-    </div>
+  <section>
+    <h3>综合<span class="n">4</span></h3>
+    <ol class="group">
+      <li><a href="wave-optics.html">波动光学实验室</a>　<span class="d">双缝、单缝、光栅、艾里斑四个实验放在一间屋里，光强曲线实时算。</span></li>
+      <li><a href="polarization.html">偏振光学实验室</a>　<span class="d">从起偏检偏到旋光，九个偏振实验串成一条线。</span></li>
+      <li><a href="grating-spectrometer.html">光栅光谱 · 学生实验模拟</a>　<span class="d">低压汞灯、六百线光栅、双游标读数，整段实验流程走一遍。</span></li>
+      <li><a href="spectrometer-vernier.html">分光计 · 光栅光谱测量</a>　<span class="d">拖望远镜、读双游标到一分，汞灯定光栅常数，再反推未知波长。</span></li>
+    </ol>
   </section>
-  <section class="sec" id="c1">
-    <div class="sec-head">
-      <h2>干涉</h2><span class="cnt">14</span>
-    </div>
-    <div class="grid">
-      <a class="lab" href="young-double-slit.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/young-double-slit.jpg" alt="杨氏双缝干涉 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">05</span><h3>杨氏双缝干涉</h3><span class="go">打开 ↗</span></div>
-        <p>相干光源、双缝、波场与观察屏，从波前到条纹一条链看清。</p>
-      </a>
-      <a class="lab" href="equal-inclination.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/equal-inclination.jpg" alt="等倾干涉圆环 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">06</span><h3>等倾干涉圆环</h3><span class="go">打开 ↗</span></div>
-        <p>同心圆环随膜厚变化，看清等倾角的条件</p>
-      </a>
-      <a class="lab" href="wedge-interference.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/wedge-interference.jpg" alt="劈尖干涉 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">07</span><h3>劈尖干涉</h3><span class="go">打开 ↗</span></div>
-        <p>楔形空气膜：条纹疏密就是膜厚的变化率</p>
-      </a>
-      <a class="lab" href="flatness-inspection.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/flatness-inspection.jpg" alt="劈尖干涉检测平面度 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">08</span><h3>劈尖干涉检测平面度</h3><span class="go">打开 ↗</span></div>
-        <p>把待测面压在玻璃板上，看条纹弯折判平面度</p>
-      </a>
-      <a class="lab" href="lloyds-mirror.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/lloyds-mirror.jpg" alt="劳埃德镜 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">09</span><h3>劳埃德镜</h3><span class="go">打开 ↗</span></div>
-        <p>半反镜带来的半波损失，条纹怎么移位</p>
-      </a>
-      <a class="lab" href="double-slit-interference.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/double-slit-interference.jpg" alt="杨氏双缝干涉实验 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">10</span><h3>杨氏双缝干涉实验</h3><span class="go">打开 ↗</span></div>
-        <p>三维光路里的双缝，屏上条纹间距可算可量</p>
-      </a>
-      <a class="lab" href="double-slit-2d.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/double-slit-2d.jpg" alt="杨氏双缝 · 交互仿真 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">11</span><h3>杨氏双缝 · 交互仿真</h3><span class="go">打开 ↗</span></div>
-        <p>二维极简版：拖间距、拖波长，条纹立刻变</p>
-      </a>
-      <a class="lab" href="newton-rings.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/newton-rings.jpg" alt="牛顿环 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">12</span><h3>牛顿环</h3><span class="go">打开 ↗</span></div>
-        <p>升降平凸透镜，看圆环吞没或冒出、数环数</p>
-      </a>
-      <a class="lab" href="soap-film.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/soap-film.jpg" alt="竖直肥皂膜 · 全景 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">13</span><h3>竖直肥皂膜 · 全景</h3><span class="go">打开 ↗</span></div>
-        <p>重力下的楔形膜，彩色条纹随时间往下流</p>
-      </a>
-      <a class="lab" href="fresnel-mirrors.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/fresnel-mirrors.jpg" alt="菲涅耳双面镜 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">14</span><h3>菲涅耳双面镜</h3><span class="go">打开 ↗</span></div>
-        <p>两片夹角镜面，造出两个相干虚光源</p>
-      </a>
-      <a class="lab" href="thin-film-section.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/thin-film-section.jpg" alt="薄膜干涉 · 光路剖面 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">15</span><h3>薄膜干涉 · 光路剖面</h3><span class="go">打开 ↗</span></div>
-        <p>剖开薄膜，看两束反射光怎么叠加</p>
-      </a>
-      <a class="lab" href="thin-film-vector.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/thin-film-vector.jpg" alt="等倾干涉 · 矢量插图 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">16</span><h3>等倾干涉 · 矢量插图</h3><span class="go">打开 ↗</span></div>
-        <p>用矢量图讲相位差与光程差</p>
-      </a>
-      <a class="lab" href="michelson.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/michelson.jpg" alt="迈克尔逊干涉仪 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">17</span><h3>迈克尔逊干涉仪</h3><span class="go">打开 ↗</span></div>
-        <p>动一面镜子，数条纹移动量测微小长度</p>
-      </a>
-      <a class="lab" href="rose.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/rose.jpg" alt="玫瑰 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">18</span><h3>玫瑰</h3><span class="go">打开 ↗</span></div>
-        <p>不是实验：给干涉光路顺手写的一朵玫瑰</p>
-      </a>
-    </div>
+  <section>
+    <h3>干涉<span class="n">14</span></h3>
+    <ol class="group">
+      <li><a href="young-double-slit.html">杨氏双缝干涉</a>　<span class="d">相干光源、双缝、波场与观察屏，从波前到条纹一条链看清。</span></li>
+      <li><a href="equal-inclination.html">等倾干涉圆环</a>　<span class="d">同心圆环随膜厚变化，看清等倾角的条件</span></li>
+      <li><a href="wedge-interference.html">劈尖干涉</a>　<span class="d">楔形空气膜：条纹疏密就是膜厚的变化率</span></li>
+      <li><a href="flatness-inspection.html">劈尖干涉检测平面度</a>　<span class="d">把待测面压在玻璃板上，看条纹弯折判平面度</span></li>
+      <li><a href="lloyds-mirror.html">劳埃德镜</a>　<span class="d">半反镜带来的半波损失，条纹怎么移位</span></li>
+      <li><a href="double-slit-interference.html">杨氏双缝干涉实验</a>　<span class="d">三维光路里的双缝，屏上条纹间距可算可量</span></li>
+      <li><a href="double-slit-2d.html">杨氏双缝 · 交互仿真</a>　<span class="d">二维极简版：拖间距、拖波长，条纹立刻变</span></li>
+      <li><a href="newton-rings.html">牛顿环</a>　<span class="d">升降平凸透镜，看圆环吞没或冒出、数环数</span></li>
+      <li><a href="soap-film.html">竖直肥皂膜 · 全景</a>　<span class="d">重力下的楔形膜，彩色条纹随时间往下流</span></li>
+      <li><a href="fresnel-mirrors.html">菲涅耳双面镜</a>　<span class="d">两片夹角镜面，造出两个相干虚光源</span></li>
+      <li><a href="thin-film-section.html">薄膜干涉 · 光路剖面</a>　<span class="d">剖开薄膜，看两束反射光怎么叠加</span></li>
+      <li><a href="thin-film-vector.html">等倾干涉 · 矢量插图</a>　<span class="d">用矢量图讲相位差与光程差</span></li>
+      <li><a href="michelson.html">迈克尔逊干涉仪</a>　<span class="d">动一面镜子，数条纹移动量测微小长度</span></li>
+      <li><a href="rose.html">玫瑰</a>　<span class="d">不是实验：给干涉光路顺手写的一朵玫瑰</span></li>
+    </ol>
   </section>
-  <section class="sec" id="c2">
-    <div class="sec-head">
-      <h2>衍射</h2><span class="cnt">11</span>
-    </div>
-    <div class="grid">
-      <a class="lab" href="airy-disk.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/airy-disk.jpg" alt="圆孔衍射 · 艾里斑 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">19</span><h3>圆孔衍射 · 艾里斑</h3><span class="go">打开 ↗</span></div>
-        <p>孔径越小，艾里斑越大——分辨率的来源</p>
-      </a>
-      <a class="lab" href="single-slit-fraunhofer.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/single-slit-fraunhofer.jpg" alt="单缝夫琅禾费衍射 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">20</span><h3>单缝夫琅禾费衍射</h3><span class="go">打开 ↗</span></div>
-        <p>缝宽一改，中央亮纹宽度跟着变</p>
-      </a>
-      <a class="lab" href="half-wave-zones.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/half-wave-zones.jpg" alt="半波带法 · 单缝衍射 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">21</span><h3>半波带法 · 单缝衍射</h3><span class="go">打开 ↗</span></div>
-        <p>把波前切成半波带，暗纹位置就出来了</p>
-      </a>
-      <a class="lab" href="huygens-fresnel.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/huygens-fresnel.jpg" alt="惠更斯–菲涅耳原理 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">22</span><h3>惠更斯–菲涅耳原理</h3><span class="go">打开 ↗</span></div>
-        <p>子波源叠加，波前一格一格长出来</p>
-      </a>
-      <a class="lab" href="grating-n.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/grating-n.jpg" alt="光栅缝数 N 的影响 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">23</span><h3>光栅缝数 N 的影响</h3><span class="go">打开 ↗</span></div>
-        <p>N 越大，亮纹越细越亮</p>
-      </a>
-      <a class="lab" href="grating-sodium.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/grating-sodium.jpg" alt="光栅衍射 · 钠光 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">24</span><h3>光栅衍射 · 钠光</h3><span class="go">打开 ↗</span></div>
-        <p>590nm 钠光的一级、二级谱线落在哪</p>
-      </a>
-      <a class="lab" href="grating-missing-orders.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/grating-missing-orders.jpg" alt="光栅缺级 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">25</span><h3>光栅缺级</h3><span class="go">打开 ↗</span></div>
-        <p>缝宽与缝距成比例时，某些级次整级消失</p>
-      </a>
-      <a class="lab" href="grating-white-spectrum.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/grating-white-spectrum.jpg" alt="白光光栅光谱 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">26</span><h3>白光光栅光谱</h3><span class="go">打开 ↗</span></div>
-        <p>白光散成连续光谱，高级次开始重叠</p>
-      </a>
-      <a class="lab" href="grating-lab.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/grating-lab.jpg" alt="光栅衍射实验 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">27</span><h3>光栅衍射实验</h3><span class="go">打开 ↗</span></div>
-        <p>完整光栅实验：转台、谱线、读数</p>
-      </a>
-      <a class="lab" href="resolving-power.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/resolving-power.jpg" alt="分辨本领 · 瑞利判据 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">28</span><h3>分辨本领 · 瑞利判据</h3><span class="go">打开 ↗</span></div>
-        <p>两个点什么时候才算分开</p>
-      </a>
-      <a class="lab" href="tyndall-effect.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/tyndall-effect.jpg" alt="森林中的丁达尔现象 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">29</span><h3>森林中的丁达尔现象</h3><span class="go">打开 ↗</span></div>
-        <p>光柱穿过树冠：胶体散射与偏振</p>
-      </a>
-    </div>
+  <section>
+    <h3>衍射<span class="n">11</span></h3>
+    <ol class="group">
+      <li><a href="airy-disk.html">圆孔衍射 · 艾里斑</a>　<span class="d">孔径越小，艾里斑越大——分辨率的来源</span></li>
+      <li><a href="single-slit-fraunhofer.html">单缝夫琅禾费衍射</a>　<span class="d">缝宽一改，中央亮纹宽度跟着变</span></li>
+      <li><a href="half-wave-zones.html">半波带法 · 单缝衍射</a>　<span class="d">把波前切成半波带，暗纹位置就出来了</span></li>
+      <li><a href="huygens-fresnel.html">惠更斯–菲涅耳原理</a>　<span class="d">子波源叠加，波前一格一格长出来</span></li>
+      <li><a href="grating-n.html">光栅缝数对条纹的影响</a>　<span class="d">缝数越多，亮纹越细越亮</span></li>
+      <li><a href="grating-sodium.html">光栅衍射 · 钠光</a>　<span class="d">五百九十纳米钠光的一级、二级谱线落在哪</span></li>
+      <li><a href="grating-missing-orders.html">光栅缺级</a>　<span class="d">缝宽与缝距成比例时，某些级次整级消失</span></li>
+      <li><a href="grating-white-spectrum.html">白光光栅光谱</a>　<span class="d">白光散成连续光谱，高级次开始重叠</span></li>
+      <li><a href="grating-lab.html">光栅衍射实验</a>　<span class="d">完整光栅实验：转台、谱线、读数</span></li>
+      <li><a href="resolving-power.html">分辨本领 · 瑞利判据</a>　<span class="d">两个点什么时候才算分开</span></li>
+      <li><a href="tyndall-effect.html">森林中的丁达尔现象</a>　<span class="d">光柱穿过树冠：胶体散射与偏振</span></li>
+    </ol>
   </section>
-  <section class="sec" id="c3">
-    <div class="sec-head">
-      <h2>偏振</h2><span class="cnt">05</span>
-    </div>
-    <div class="grid">
-      <a class="lab" href="birefringence.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/birefringence.jpg" alt="双折射 · o 光与 e 光 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">30</span><h3>双折射 · o 光与 e 光</h3><span class="go">打开 ↗</span></div>
-        <p>方解石里，一束光分成两束走</p>
-      </a>
-      <a class="lab" href="optical-activity.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/optical-activity.jpg" alt="旋光性 · 旋光仪 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">31</span><h3>旋光性 · 旋光仪</h3><span class="go">打开 ↗</span></div>
-        <p>糖溶液让偏振面转了个角度</p>
-      </a>
-      <a class="lab" href="brewster-stack.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/brewster-stack.jpg" alt="玻璃片堆 · 布儒斯特角 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">32</span><h3>玻璃片堆 · 布儒斯特角</h3><span class="go">打开 ↗</span></div>
-        <p>一层层斜放，反射光越来越纯</p>
-      </a>
-      <a class="lab" href="malus-law.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/malus-law.jpg" alt="起偏与检偏 · 马吕斯定律 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">33</span><h3>起偏与检偏 · 马吕斯定律</h3><span class="go">打开 ↗</span></div>
-        <p>转检偏器，光强按 cos²θ 掉</p>
-      </a>
-      <a class="lab" href="wave-polarization.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/wave-polarization.jpg" alt="横波与纵波 · 偏振片 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">34</span><h3>横波与纵波 · 偏振片</h3><span class="go">打开 ↗</span></div>
-        <p>横波能过，纵波过不去</p>
-      </a>
-    </div>
+  <section>
+    <h3>偏振<span class="n">5</span></h3>
+    <ol class="group">
+      <li><a href="birefringence.html">双折射 · 寻常光与非寻常光</a>　<span class="d">方解石里，一束光分成两束走</span></li>
+      <li><a href="optical-activity.html">旋光性 · 旋光仪</a>　<span class="d">糖溶液让偏振面转了个角度</span></li>
+      <li><a href="brewster-stack.html">玻璃片堆 · 布儒斯特角</a>　<span class="d">一层层斜放，反射光越来越纯</span></li>
+      <li><a href="malus-law.html">起偏与检偏 · 马吕斯定律</a>　<span class="d">转检偏器，光强按余弦平方掉</span></li>
+      <li><a href="wave-polarization.html">横波与纵波 · 偏振片</a>　<span class="d">横波能过，纵波过不去</span></li>
+    </ol>
   </section>
-  <section class="sec" id="c4">
-    <div class="sec-head">
-      <h2>几何光学</h2><span class="cnt">03</span>
-    </div>
-    <div class="grid">
-      <a class="lab" href="plane-refraction.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/plane-refraction.jpg" alt="平面折射成像 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">35</span><h3>平面折射成像</h3><span class="go">打开 ↗</span></div>
-        <p>水里的鱼为什么看起来变浅</p>
-      </a>
-      <a class="lab" href="spherical-mirror.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/spherical-mirror.jpg" alt="球面镜成像 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">36</span><h3>球面镜成像</h3><span class="go">打开 ↗</span></div>
-        <p>凹面镜凸面镜，物距一动像就换位置</p>
-      </a>
-      <a class="lab" href="thin-lens.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/thin-lens.jpg" alt="薄透镜成像 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">37</span><h3>薄透镜成像</h3><span class="go">打开 ↗</span></div>
-        <p>拖物距，实像虚像跟着变</p>
-      </a>
-    </div>
+  <section>
+    <h3>几何光学<span class="n">3</span></h3>
+    <ol class="group">
+      <li><a href="plane-refraction.html">平面折射成像</a>　<span class="d">水里的鱼为什么看起来变浅</span></li>
+      <li><a href="spherical-mirror.html">球面镜成像</a>　<span class="d">凹面镜凸面镜，物距一动像就换位置</span></li>
+      <li><a href="thin-lens.html">薄透镜成像</a>　<span class="d">拖物距，实像虚像跟着变</span></li>
+    </ol>
   </section>
-  <section class="sec" id="c5">
-    <div class="sec-head">
-      <h2>电磁</h2><span class="cnt">07</span>
-    </div>
-    <div class="grid">
-      <a class="lab" href="coulomb-balance.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/coulomb-balance.jpg" alt="库仑扭秤 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">38</span><h3>库仑扭秤</h3><span class="go">打开 ↗</span></div>
-        <p>扭丝转角测静电力，1/r² 就这么验出来</p>
-      </a>
-      <a class="lab" href="dielectric-polarization.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/dielectric-polarization.jpg" alt="电介质的极化 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">39</span><h3>电介质的极化</h3><span class="go">打开 ↗</span></div>
-        <p>介质里的束缚电荷怎么排布</p>
-      </a>
-      <a class="lab" href="field-lines.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/field-lines.jpg" alt="电场线 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">40</span><h3>电场线</h3><span class="go">打开 ↗</span></div>
-        <p>点电荷与偶极子的场线长什么样</p>
-      </a>
-      <a class="lab" href="eddy-pendulum.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/eddy-pendulum.jpg" alt="电磁阻尼摆 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">41</span><h3>电磁阻尼摆</h3><span class="go">打开 ↗</span></div>
-        <p>铝板一进磁场，摆就慢下来</p>
-      </a>
-      <a class="lab" href="lenz-law.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/lenz-law.jpg" alt="楞次定律 · 涡流 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">42</span><h3>楞次定律 · 涡流</h3><span class="go">打开 ↗</span></div>
-        <p>磁铁进出线圈，感应电流方向反过来</p>
-      </a>
-      <a class="lab" href="point-discharge.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/point-discharge.jpg" alt="尖端放电 · 电晕 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">43</span><h3>尖端放电 · 电晕</h3><span class="go">打开 ↗</span></div>
-        <p>尖端场强最大，空气被击穿</p>
-      </a>
-      <a class="lab" href="van-de-graaff.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/van-de-graaff.jpg" alt="范德格拉夫起电机 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">44</span><h3>范德格拉夫起电机</h3><span class="go">打开 ↗</span></div>
-        <p>皮带把电荷一程程送上球壳</p>
-      </a>
-    </div>
+  <section>
+    <h3>电磁<span class="n">7</span></h3>
+    <ol class="group">
+      <li><a href="coulomb-balance.html">库仑扭秤</a>　<span class="d">扭丝转角测静电力，平方反比就这么验出来</span></li>
+      <li><a href="dielectric-polarization.html">电介质的极化</a>　<span class="d">介质里的束缚电荷怎么排布</span></li>
+      <li><a href="field-lines.html">电场线</a>　<span class="d">点电荷与偶极子的场线长什么样</span></li>
+      <li><a href="eddy-pendulum.html">电磁阻尼摆</a>　<span class="d">铝板一进磁场，摆就慢下来</span></li>
+      <li><a href="lenz-law.html">楞次定律 · 涡流</a>　<span class="d">磁铁进出线圈，感应电流方向反过来</span></li>
+      <li><a href="point-discharge.html">尖端放电 · 电晕</a>　<span class="d">尖端场强最大，空气被击穿</span></li>
+      <li><a href="van-de-graaff.html">范德格拉夫起电机</a>　<span class="d">皮带把电荷一程程送上球壳</span></li>
+    </ol>
   </section>
-  <section class="sec" id="c6">
-    <div class="sec-head">
-      <h2>近代</h2><span class="cnt">02</span>
-    </div>
-    <div class="grid">
-      <a class="lab" href="millikan.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/millikan.jpg" alt="密立根油滴 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">45</span><h3>密立根油滴</h3><span class="go">打开 ↗</span></div>
-        <p>油滴悬停，电压一调就量出电荷</p>
-      </a>
-      <a class="lab" href="luminescence.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/luminescence.jpg" alt="发光性 · 荧光与磷光 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">46</span><h3>发光性 · 荧光与磷光</h3><span class="go">打开 ↗</span></div>
-        <p>激发、弛豫、余辉的时间差</p>
-      </a>
-    </div>
+  <section>
+    <h3>近代<span class="n">2</span></h3>
+    <ol class="group">
+      <li><a href="millikan.html">密立根油滴</a>　<span class="d">油滴悬停，电压一调就量出电荷</span></li>
+      <li><a href="luminescence.html">发光性 · 荧光与磷光</a>　<span class="d">激发、弛豫、余辉的时间差</span></li>
+    </ol>
   </section>
-  <section class="sec" id="c7">
-    <div class="sec-head">
-      <h2>其他</h2><span class="cnt">04</span>
-    </div>
-    <div class="grid">
-      <a class="lab" href="kingfisher.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/kingfisher.jpg" alt="普通翠鸟 · 湖畔 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">47</span><h3>普通翠鸟 · 湖畔</h3><span class="go">打开 ↗</span></div>
-        <p>不是实验：给自己留的场景练习，水面、芦苇、停在枝上的翠鸟。</p>
-      </a>
-      <a class="lab" href="kinematics.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/kinematics.jpg" alt="第一章 质点运动学 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">48</span><h3>第一章 质点运动学</h3><span class="go">打开 ↗</span></div>
-        <p>大学物理交互课件：位置、速度、加速度</p>
-      </a>
-      <a class="lab" href="kingfisher-illustration.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/kingfisher-illustration.jpg" alt="翠鸟 · 插画 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">49</span><h3>翠鸟 · 插画</h3><span class="go">打开 ↗</span></div>
-        <p>手绘风翠鸟，静态插画页</p>
-      </a>
-      <a class="lab" href="kingfisher-compare.html" target="_blank" rel="noopener">
-        <div class="thumb"><img src="previews/kingfisher-compare.jpg" alt="翠鸟 · 三种写实化对比 界面" width="960" height="540" loading="lazy" decoding="async"></div>
-        <div class="row"><span class="n">50</span><h3>翠鸟 · 三种写实化对比</h3><span class="go">打开 ↗</span></div>
-        <p>同一只翠鸟，三条渲染路线摆一起看</p>
-      </a>
-    </div>
+  <section>
+    <h3>其他<span class="n">4</span></h3>
+    <ol class="group">
+      <li><a href="kingfisher.html">普通翠鸟 · 湖畔</a>　<span class="d">不是实验：给自己留的场景练习，水面、芦苇、停在枝上的翠鸟。</span></li>
+      <li><a href="kinematics.html">第一章 质点运动学</a>　<span class="d">大学物理交互课件：位置、速度、加速度</span></li>
+      <li><a href="kingfisher-illustration.html">翠鸟 · 插画</a>　<span class="d">手绘风翠鸟，静态插画页</span></li>
+      <li><a href="kingfisher-compare.html">翠鸟 · 三种写实化对比</a>　<span class="d">同一只翠鸟，三条渲染路线摆一起看</span></li>
+    </ol>
   </section>
 
   <footer>
-    <span class="sig">欧阳 · 二〇二六</span>
-    <span><a href="../index.html">← 回首页</a> · 托管于 GitHub Pages</span>
+    <div>© 2026 欧阳　·　<a href="../index.html">回首页</a></div>
+    <div class="fine">每个实验都是一个独立的静态页面，实时三维，在浏览器里直接算。</div>
   </footer>
 
 </div>
